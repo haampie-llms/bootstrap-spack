@@ -1,0 +1,93 @@
+# Builds everything with and without Spack, and compares all files. This takes hours.
+name: full
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [x86_64, aarch64]
+        default: x86_64
+
+permissions:
+  contents: read
+
+env:
+  SPACK_COMMIT: f0ee4c239c
+  TARGET: ${{ inputs.target }}
+
+jobs:
+  sources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Get Spack
+        run: |
+          git clone --filter=blob:none https://github.com/spack/spack.git ~/spack
+          git -C ~/spack checkout "$SPACK_COMMIT"
+      - name: Download sources
+        run: |
+          ~/spack/bin/spack -C config lower mirror "specs/gcc-$TARGET.json" mirror
+          tar -cf mirror.tar mirror
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sources-${{ inputs.target }}
+          path: mirror.tar
+          compression-level: 0
+          retention-days: 1
+
+  build:
+    needs: sources
+    strategy:
+      fail-fast: false
+      matrix:
+        with: [spack, runtime]
+    runs-on: ${{ inputs.target == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: sources-${{ inputs.target }}
+      - run: tar -xf mirror.tar && rm mirror.tar
+      - name: Install without Spack
+        if: matrix.with == 'runtime'
+        run: |
+          sh "specs/start-$TARGET.sh" store stage mirror
+          stage/bootstrap-spack install "specs/gcc-$TARGET.json" --store store --stage stage \
+            --mirror mirror -j "$(nproc)"
+      - name: Install with Spack
+        if: matrix.with == 'spack'
+        run: |
+          git clone --filter=blob:none https://github.com/spack/spack.git ~/spack
+          git -C ~/spack checkout "$SPACK_COMMIT"
+          ~/spack/bin/spack -C config mirror add local "file://$PWD/mirror"
+          ~/spack/bin/spack -C config -c "config:install_tree:root:$PWD/store" \
+            -c "config:build_stage:[$PWD/stage]" install -j "$(nproc)" "./specs/gcc-$TARGET.json"
+      - name: Logs
+        if: failure()
+        run: tail -n 60 "$(find stage -name '*.log' -o -name 'spack-build-out.txt' | xargs ls -t | head -n 1)"
+      - name: Test the toolchain
+        run: tests/toolchain.sh store
+      - name: List all files
+        run: |
+          cd store
+          find linux-* -mindepth 1 -name .spack -prune -o -type f -printf '%m %p ' -exec sha256sum {} \; \
+            -o -type l -printf 'link %p %l\n' -o -type d -printf '%m %p\n' | sort > ../files.txt
+          wc -l ../files.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: files-${{ matrix.with }}
+          path: files.txt
+
+  compare:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+      - run: diff files-spack/files.txt files-runtime/files.txt && echo "all files are the same"
