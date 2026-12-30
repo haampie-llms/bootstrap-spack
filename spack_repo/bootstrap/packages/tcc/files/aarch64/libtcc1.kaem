@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Compile the runtime library of tcc
+${CC} -c -D TCC_TARGET_ARM64=1 -D HAVE_FLOAT=1 -D HAVE_LONG_LONG=1 -I include lib/lib-arm64.c -o ${O}/lib-arm64.o
+${CC} -c -D TCC_TARGET_ARM64=1 lib/alloca-arm64.S -o ${O}/alloca-arm64.o
+${CC} -ar cr ${LIBDIR}/tcc/libtcc1.a ${O}/lib-arm64.o ${O}/alloca-arm64.o

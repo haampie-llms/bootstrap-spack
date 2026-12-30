@@ -1,0 +1,1 @@
+-c -nostdinc -I obj/include -I arch/aarch64 -I arch/generic -I obj/src/internal -I src/include -I src/internal -I include -std=c99 -ffreestanding -D_XOPEN_SOURCE=700 -D SYSCALL_NO_TLS

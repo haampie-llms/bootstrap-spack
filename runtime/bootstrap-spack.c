@@ -831,8 +831,7 @@ static Json *json_parse(char **pp)
 /* Keys that this program uses, and Spack does not know about */
 static int is_extra(const char *key)
 {
-    return !strcmp(key, "\"instructions\"") || !strcmp(key, "\"sources\"")
-        || !strcmp(key, "\"seed\"");
+    return !strcmp(key, "\"instructions\"") || !strcmp(key, "\"sources\"");
 }
 
 /* Compact output of a node; without its hash if it is to be hashed */
@@ -916,7 +915,7 @@ typedef struct Node {
     char *name, *version, *hash, *prefix;
     struct Node *next, **deps;
     size_t n_deps;
-    int seed, visited;
+    int visited;
 } Node;
 
 typedef struct { const char *store, *stage, *jobs; Json *meta; } Options;
@@ -930,7 +929,6 @@ static void verify(Node *node)
     json_write(&b, node->json, 1, 1);
     actual = base32(digest, hash(1, b.s, b.n, digest));
     if (strcmp(actual, node->hash)) die("%s: hash is %s, not %s", node->name, actual, node->hash);
-    if (node->seed) return;
     b.n = 0;
     for (line = node->instructions->child; line; line = line->next) {
         char *s = json_string(line);
@@ -971,9 +969,8 @@ static Node *load(const char *path, Options *opt)
         node->name = json_string(json_get(j, "name"));
         node->version = json_string(json_get(j, "version"));
         node->hash = json_string(json_get(j, "hash"));
-        node->seed = json_get(j, "seed") != NULL;
         node->instructions = json_get(j, "instructions");
-        if (!node->seed && !node->instructions) die("%s has no instructions", node->name);
+        if (!node->instructions) die("%s has no instructions", node->name);
         if (strchr(node->name, '/') || strchr(node->version, '/')) die("invalid name or version");
         node->prefix = concat(opt->store, "/", json_string(json_get(arch, "platform")), "-",
                               json_string(json_get(arch, "target")), "/", node->name, "-",
@@ -1052,9 +1049,18 @@ static void build(Node *node, Node **nodes, size_t n, const Options *opt)
     remove_tree(stage);
 }
 
-static void install_spec(const char *path, Options *opt)
+/* The root of the spec, or the package with the given name */
+static Node *load_package(const char *path, const char *name, Options *opt)
 {
-    Node *root = load(path, opt), **order = NULL, **deps;
+    Node *node = load(path, opt);
+    while (name && node && strcmp(node->name, name)) node = node->next;
+    if (!node) die("no package %s in %s", name, path);
+    return node;
+}
+
+static void install_spec(const char *path, const char *name, Options *opt)
+{
+    Node *root = load_package(path, name, opt), **order = NULL, **deps;
     size_t n = 0, n_deps, i;
     int mark = 0, status;
     closure(root, ++mark, &order, &n);
@@ -1062,11 +1068,6 @@ static void install_spec(const char *path, Options *opt)
         Node *node = order[i];
         char *log, *spec = join(node->prefix, ".spack/spec.json");
         pid_t pid;
-        if (node->seed) {
-            if (!is_dir(node->prefix)) die("seed %s does not exist", node->prefix);
-            if (access(spec, F_OK)) write_metadata(node, &node, 1, opt);
-            continue;
-        }
         if (!access(spec, F_OK)) {
             printf("[+] %.7s %s@%s %s\n", node->hash, node->name, node->version, node->prefix);
             continue;
@@ -1100,6 +1101,22 @@ static void install_spec(const char *path, Options *opt)
     }
 }
 
+/* For what was installed before this program could be built */
+static void register_package(const char *path, const char *name, Options *opt)
+{
+    Node **order = NULL, **deps;
+    size_t n = 0, n_deps, i;
+    int mark = 0;
+    closure(load_package(path, name, opt), ++mark, &order, &n);
+    for (i = 0; i < n; i++) {
+        if (!is_dir(order[i]->prefix)) die("%s is not installed", order[i]->prefix);
+        deps = NULL;
+        n_deps = 0;
+        closure(order[i], ++mark, &deps, &n_deps);
+        write_metadata(order[i], deps, n_deps, opt);
+    }
+}
+
 static void replay(const char *path)
 {
     char *line, *next;
@@ -1122,6 +1139,7 @@ static char *absolute(const char *path)
 int main(int argc, char **argv)
 {
     Options opt = {0};
+    const char *package = NULL;
     int i;
     umask(022);
     if (argc >= 3 && !strcmp(argv[1], "replay")) {
@@ -1140,13 +1158,19 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--stage")) opt.stage = absolute(argv[i + 1]);
         else if (!strcmp(argv[i], "--mirror")) mirror = absolute(argv[i + 1]);
         else if (!strcmp(argv[i], "-j")) opt.jobs = argv[i + 1];
+        else if (!strcmp(argv[i], "--package")) package = argv[i + 1];
         else break;
+    }
+    if (argc >= 3 && i == argc && !strcmp(argv[1], "register") && opt.store && package) {
+        register_package(argv[2], package, &opt);
+        return 0;
     }
     if (argc < 3 || i != argc || strcmp(argv[1], "install") || !opt.store || !opt.stage || !mirror) {
         fprintf(stderr, "usage: bootstrap-spack install FILE --store DIR --stage DIR --mirror DIR"
-                        " [-j N]\n       bootstrap-spack replay FILE [NAME=VALUE...]\n");
+                        " [-j N] [--package NAME]\n       bootstrap-spack register FILE --store DIR --package NAME"
+                        "\n       bootstrap-spack replay FILE [NAME=VALUE...]\n");
         return 2;
     }
-    install_spec(argv[2], &opt);
+    install_spec(argv[2], package, &opt);
     return 0;
 }

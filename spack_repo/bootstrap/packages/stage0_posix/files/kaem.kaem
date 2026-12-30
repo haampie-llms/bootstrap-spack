@@ -1,0 +1,9 @@
+# Build kaem again, with a higher limit on the number of arguments and environment variables. It
+# has to run commands with the names of all object files of musl.
+
+PATH=${BIN}
+replace --file mescc-tools/Kaem/kaem.h --output kaem.h --match-on "define MAX_ARRAY 512" --replace-with "define MAX_ARRAY 4096"
+M2-Planet --architecture ${ARCH} -f M2libc/sys/types.h -f M2libc/stddef.h -f M2libc/sys/utsname.h -f M2libc/${ARCH}/linux/unistd.c -f M2libc/${ARCH}/linux/fcntl.c -f M2libc/fcntl.c -f M2libc/ctype.c -f M2libc/stdlib.c -f M2libc/string.c -f M2libc/stdarg.h -f M2libc/stdio.h -f M2libc/stdio.c -f M2libc/bootstrappable.c -f kaem.h -f mescc-tools/Kaem/variable.c -f mescc-tools/Kaem/kaem_globals.c -f mescc-tools/Kaem/kaem.c --debug -o kaem.M1
+blood-elf --64 --little-endian -f kaem.M1 -o kaem-footer.M1
+M1 --architecture ${ARCH} --little-endian -f M2libc/${ARCH}/${ARCH}_defs.M1 -f M2libc/${ARCH}/libc-full.M1 -f kaem.M1 -f kaem-footer.M1 -o kaem.hex2
+hex2 --architecture ${ARCH} --little-endian --base-address 0x00600000 -f M2libc/${ARCH}/ELF-${ARCH}-debug.hex2 -f kaem.hex2 -o kaem

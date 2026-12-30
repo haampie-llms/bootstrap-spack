@@ -11,7 +11,7 @@ import tarfile
 import pytest
 from conftest import ROOT, SPACK_ROOT
 
-EXTRA = ("instructions", "sources", "seed")
+EXTRA = ("instructions", "sources")
 
 
 def b32(digest: bytes) -> str:
@@ -29,6 +29,7 @@ class Example:
 
     def __init__(self, root: pathlib.Path) -> None:
         self.root = root
+        self.arguments: list = []
         content = io.BytesIO()
         with tarfile.open(fileobj=content, mode="w:gz") as tar:
             info = tarfile.TarInfo("example-1.0/hello")
@@ -91,12 +92,16 @@ class Example:
         node = self.data["spec"]["nodes"][i]
         return self.root / "store" / "linux-aarch64" / f"{node['name']}-1.0-{node['hash']}"
 
-    def install(self, runtime: str) -> subprocess.CompletedProcess:
+    def write_spec(self) -> pathlib.Path:
         file = self.root / "spec.json"
         file.write_text(json.dumps(self.data, indent=1), encoding="utf-8")
+        return file
+
+    def install(self, runtime: str) -> subprocess.CompletedProcess:
+        file = self.write_spec()
         dirs = [x for d in ("store", "stage", "mirror") for x in (f"--{d}", str(self.root / d))]
         return subprocess.run(
-            [runtime, "install", str(file), *dirs],
+            [runtime, "install", str(file), *dirs, *self.arguments],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             universal_newlines=True,
@@ -175,3 +180,21 @@ def test_specs_are_up_to_date(target: str, tmp_path: pathlib.Path):
     committed = os.path.join(ROOT, "specs", f"gcc-{target}.json")
     with open(committed, encoding="utf-8") as f:
         assert out.read_text(encoding="utf-8") == f.read()
+
+
+def test_single_package(example: Example, runtime: str):
+    example.arguments = ["--package", "dep"]
+    assert example.install(runtime).returncode == 0
+    assert example.prefix(1).exists() and not example.prefix(0).exists()
+
+
+def test_register(example: Example, runtime: str):
+    """Packages that were installed in another way are not built again."""
+    example.prefix(1).mkdir(parents=True)
+    (example.prefix(1) / "marker").write_text("x")
+    example.write_spec()
+    args = [str(example.root / "spec.json"), "--store", str(example.root / "store")]
+    subprocess.check_call([runtime, "register", *args, "--package", "dep"])
+    assert subprocess.run([runtime, "register", *args, "--package", "example"]).returncode == 1
+    assert example.install(runtime).returncode == 0
+    assert (example.prefix(1) / "marker").exists()

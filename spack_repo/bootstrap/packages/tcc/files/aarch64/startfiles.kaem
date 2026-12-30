@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Compile the startup code of musl
+${CC} @${CFLAGS} crt/crt1.c -o ${LIBDIR}/crt1.o
+${CC} -c -D TCC_TARGET_ARM64=1 crt/aarch64/crti.c -o ${LIBDIR}/crti.o
+${CC} -c -D TCC_TARGET_ARM64=1 crt/aarch64/crtn.c -o ${LIBDIR}/crtn.o

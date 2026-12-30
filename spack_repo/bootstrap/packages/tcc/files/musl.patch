@@ -1,0 +1,495 @@
+Changes to musl 1.1.24 for all targets.
+
+* tcc does not support static in array parameters, as in f(int x[static 1])
+* The shell is looked up in PATH by system and popen, instead of using /bin/sh
+* glue/ replaces the parts of musl that tcc 0.9.26 cannot compile when it was itself compiled by
+  tcc_cc: it is only used in the first, partial libc
+
+--- /dev/null
++++ b/glue/errno_loc.c
+@@ -0,0 +1,24 @@
++/* SPDX-License-Identifier: MIT
++ *
++ * Glue for the stripped musl 1.1.24 subset used to bootstrap tcc.
++ *
++ * Replaces musl's src/errno/__errno_location.c. Upstream musl stores errno in
++ * the thread-control-block (errno = *__errno_location(), and __errno_location()
++ * returns &__pthread_self()->errno_val). That dereferences the thread pointer,
++ * which would force us to run __init_tls() at startup. The bootstrap tcc is
++ * single-threaded and only touches errno trivially, so we keep errno in a plain
++ * global and skip TLS setup entirely (see glue/start.c).
++ *
++ * Two accessors are provided on purpose:
++ *   __errno_location  - the public name (include/errno.h)
++ *   ___errno_location - the internal hidden name musl's own .c files call
++ *                       (src/include/errno.h: `hidden int *___errno_location()`,
++ *                       #define errno (*___errno_location())).
++ */
++
++static int __errno_storage;
++
++int *__errno_location(void) { return &__errno_storage; }
++
++__attribute__((__visibility__("hidden")))
++int *___errno_location(void) { return &__errno_storage; }
+--- /dev/null
++++ b/glue/float.c
+@@ -0,0 +1,245 @@
++/* SPDX-License-Identifier: MIT
++ *
++ * Glue for the stripped musl 1.1.24 subset used to bootstrap tcc.
++ *
++ * Replaces musl's src/stdlib/strtod.c (strtod/strtof/strtold) and
++ * src/math/ldexp.c. THIS IS A FLOATING-POINT BOOTSTRAP FILE -- read carefully.
++ *
++ * The compiler that builds the production tcc (tcc_s) is itself built by
++ * tcc_cc, which treats `double`/`float` as integers and has no floating point.
++ * tcc_s therefore runs with HAVE_FLOAT=0: its float-CONSTANT evaluator
++ * (tccpp.c / tccgen.c, all the `vtop->c.*` cases) is compiled out, so tcc_s
++ * folds every float *literal* it meets to 0. Its float *codegen*
++ * (x86_64-gen.c: mulsd/divsd/cvtsi2sd) is NOT gated on HAVE_FLOAT and works
++ * fine -- emitting instructions is pure integer work.
++ *
++ * Consequence: any libc source tcc_s compiles must derive its float values
++ * from RUNTIME arithmetic on variables, never from float literals or
++ * static/const float initializers. musl's own strtod/scalbn fail this (they
++ * carry constants like 0x1p-120, 0x1p1023): tcc_s folds those to 0 and the
++ * functions return garbage. So we ship constant-free replacements here:
++ * strtod builds an integer significand and scales it by the (runtime) base,
++ * ldexp edits the IEEE exponent field with pure integer ops. No float literal
++ * or const-float initializer appears anywhere below, so every value is formed
++ * by codegen tcc_s can already emit.
++ *
++ * These run in the boot-stage tcc (HAVE_FLOAT=1, linked against this libc).
++ * Once boot0 has a working strtod it correctly evaluates decimal float
++ * literals; the lone hex-path constant (4294967296.0 in tccpp.c) then
++ * self-heals at boot1 (boot0 evaluates it via this strtod) -- so the final tcc
++ * bakes correct float constants with no tcc source patch.
++ *
++ * Precision note: strtod here is exact for binary-exact decimals (every float
++ * literal the subset needs) and within a few ULP otherwise -- the multiply/
++ * divide-by-base loop rounds at each step. That matches the mes-era bootstrap;
++ * the final tcc rebuilt against *full* musl uses musl's correctly-rounded
++ * strtod. ldexp is bit-exact (pure integer manipulation of the IEEE fields).
++ */
++
++#include <stdlib.h>
++#include <math.h>
++
++/* ldexp(x, n) = x * 2^n, computed by editing the IEEE-754 exponent field.
++ * Pure integer/bit work: no float literals, no float arithmetic -- so tcc_s
++ * (HAVE_FLOAT=0) compiles it exactly. Handles 0/inf/nan, subnormal input,
++ * and overflow->inf / underflow->subnormal->0 on output. */
++double ldexp(double x, int n)
++{
++	union { double d; unsigned long long u; } v;
++	v.d = x;
++	unsigned long long bits = v.u;
++	unsigned long long sign = bits & (1ULL << 63);
++	int e = (int)((bits >> 52) & 0x7ff);
++	unsigned long long mant = bits & 0xfffffffffffffULL;
++
++	if (e == 0x7ff)                 /* inf or nan: unchanged */
++		return x;
++	if (e == 0 && mant == 0)        /* +/-0: unchanged */
++		return x;
++
++	if (e == 0) {
++		/* subnormal input: normalize so bit 52 is set, lowering e. */
++		while ((mant & 0x10000000000000ULL) == 0) {
++			mant <<= 1;
++			e--;
++		}
++		e++;                        /* bias correction for the leading 1 */
++		mant &= 0xfffffffffffffULL;
++	}
++
++	e += n;
++
++	if (e >= 0x7ff) {               /* overflow -> signed infinity */
++		v.u = sign | (0x7ffULL << 52);
++		return v.d;
++	}
++	if (e > 0) {                    /* normal result */
++		v.u = sign | ((unsigned long long)e << 52) | mant;
++		return v.d;
++	}
++
++	/* e <= 0: subnormal or zero. Restore the implicit leading 1 and shift
++	 * right by (1 - e) places, rounding to nearest-even. */
++	mant |= 0x10000000000000ULL;
++	int shift = 1 - e;
++	if (shift > 53) {               /* underflows to signed zero */
++		v.u = sign;
++		return v.d;
++	}
++	unsigned long long lost = mant & ((1ULL << shift) - 1);
++	unsigned long long half = 1ULL << (shift - 1);
++	mant >>= shift;
++	if (lost > half || (lost == half && (mant & 1)))
++		mant++;                     /* round to nearest, ties to even */
++	v.u = sign | mant;              /* exponent field is 0 (subnormal) */
++	return v.d;
++}
++
++/* Apply a sign by flipping the IEEE sign bit (pure integer -- avoids unary
++ * minus on a double, whose constant-zero operand path is HAVE_FLOAT-gated). */
++static double apply_sign(double d, int neg)
++{
++	if (!neg)
++		return d;
++	union { double d; unsigned long long u; } v;
++	v.d = d;
++	v.u |= (1ULL << 63);
++	return v.d;
++}
++
++/* Parse one optionally-signed decimal float. tcc only ever hands us decimal
++ * strings (it parses hex floats itself), but we also accept a leading 0x to be
++ * safe. Builds an integer significand `man` plus a base-`base` exponent `exp`,
++ * converts with man -> double, then scales by `base` via a runtime multiply/
++ * divide loop -- every double here comes from a VARIABLE (man, base), never a
++ * literal, so tcc_s compiles it correctly. */
++static double parse_float(const char *s, char **endptr, int base)
++{
++	const char *start = s;
++	int neg = 0;
++
++	while (*s == ' ' || *s == '\t' || *s == '\n')
++		s++;
++	if (*s == '+') {
++		s++;
++	} else if (*s == '-') {
++		neg = 1;
++		s++;
++	}
++
++	if (base == 0) {
++		base = 10;
++		if (s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) {
++			base = 16;
++			s += 2;
++		}
++	}
++
++	unsigned long long man = 0;     /* integer significand */
++	int exp = 0;                    /* power of `base` still to apply */
++	int any = 0;
++	int digit;
++
++	for (;; s++) {
++		int c = *s;
++		if (c >= '0' && c <= '9')
++			digit = c - '0';
++		else if (base == 16 && c >= 'a' && c <= 'f')
++			digit = c - 'a' + 10;
++		else if (base == 16 && c >= 'A' && c <= 'F')
++			digit = c - 'A' + 10;
++		else
++			break;
++		if (digit >= base)
++			break;
++		man = man * base + digit;
++		any = 1;
++	}
++	if (*s == '.') {
++		s++;
++		for (;; s++) {
++			int c = *s;
++			if (c >= '0' && c <= '9')
++				digit = c - '0';
++			else if (base == 16 && c >= 'a' && c <= 'f')
++				digit = c - 'a' + 10;
++			else if (base == 16 && c >= 'A' && c <= 'F')
++				digit = c - 'A' + 10;
++			else
++				break;
++			if (digit >= base)
++				break;
++			man = man * base + digit;
++			exp--;
++			any = 1;
++		}
++	}
++
++	/* exponent marker: 'e'/'E' for decimal, 'p'/'P' for hex */
++	int c = *s;
++	if (any && ((base == 10 && (c == 'e' || c == 'E')) ||
++	            (base == 16 && (c == 'p' || c == 'P')))) {
++		s++;
++		int esign = 0;
++		if (*s == '+') {
++			s++;
++		} else if (*s == '-') {
++			esign = 1;
++			s++;
++		}
++		int e10 = 0;
++		while (*s >= '0' && *s <= '9') {
++			e10 = e10 * 10 + (*s - '0');
++			s++;
++		}
++		if (base == 16) {
++			/* hex float (tcc parses these itself, so this is defensive):
++			 * value = man * 16^exp * 2^p = man * 2^(4*exp + p), where exp is
++			 * the negated count of fractional hex digits. Exact via ldexp. */
++			int p = esign ? -e10 : e10;
++			double hd = (double)man;
++			if (endptr)
++				*endptr = (char *)s;
++			hd = ldexp(hd, 4 * exp + p);
++			return apply_sign(hd, neg);
++		}
++		/* decimal exponent is a power of ten, same base as `exp` */
++		exp += esign ? -e10 : e10;
++	}
++
++	if (!any) {
++		if (endptr)
++			*endptr = (char *)start;
++		return (double)0;           /* (double)0 is an int->double cast, fine */
++	}
++
++	double d = (double)man;         /* runtime cvtsi2sd -- exact for man<2^53 */
++	double db = (double)base;       /* runtime cvtsi2sd */
++	while (exp > 0) {
++		d = d * db;
++		exp--;
++	}
++	while (exp < 0) {
++		d = d / db;
++		exp++;
++	}
++
++	if (endptr)
++		*endptr = (char *)s;
++	return apply_sign(d, neg);
++}
++
++double strtod(const char *s, char **endptr)
++{
++	return parse_float(s, endptr, 0);
++}
++
++float strtof(const char *s, char **endptr)
++{
++	return (float)parse_float(s, endptr, 0);
++}
++
++long double strtold(const char *s, char **endptr)
++{
++	return (long double)parse_float(s, endptr, 0);
++}
+--- /dev/null
++++ b/glue/sigaction.c
+@@ -0,0 +1,28 @@
++/* SPDX-License-Identifier: MIT
++ *
++ * Glue for the stripped musl 1.1.24 subset used to bootstrap tcc.
++ *
++ * tcc's set_exception_handler() (tccrun.c, compiled on a native x86_64 build)
++ * references sigaction(). That function is only *called* under
++ * CONFIG_TCC_BACKTRACE, which the bootstrap tcc does NOT define, so the
++ * reference survives only as dead code -- it must resolve at link time but is
++ * never executed. A no-op sigaction is therefore sufficient, and lets us avoid
++ * vendoring real musl sigaction (which drags in __libc_sigaction, the
++ * __restore_rt sigreturn trampoline, sigprocmask, the __abort_lock LOCK path
++ * and the libc global). GNU mes ships an equivalent stub in lib/stub/.
++ *
++ * NOTE: this stub is ONLY for the tcc-building subset. Programs that need real
++ * signal handling (e.g. GNU make) are meant to be compiled against the full
++ * musl 1.1.24 produced later in the chain, where sigaction is the real thing.
++ *
++ * sigemptyset() is the real, self-contained musl src/signal/sigemptyset.c
++ * (vendored via the build), so only sigaction needs stubbing here.
++ */
++
++struct sigaction;
++
++int sigaction(int sig, const struct sigaction *sa, struct sigaction *old)
++{
++	(void)sig; (void)sa; (void)old;
++	return 0;
++}
+--- /dev/null
++++ b/glue/start.c
+@@ -0,0 +1,46 @@
++/* SPDX-License-Identifier: MIT
++ *
++ * Glue for the stripped musl 1.1.24 subset used to bootstrap tcc.
++ *
++ * Replaces musl's src/env/__libc_start_main.c with a minimal version. Upstream
++ * __libc_start_main() parses the aux vector, runs __init_tls() / __init_ssp(),
++ * does the set*id security check (poll on fds 0/1/2) and runs init arrays. None
++ * of that is needed for the single-threaded bootstrap tcc, and __init_tls would
++ * drag in the TLS machinery we deliberately avoid (errno is a plain global, see
++ * glue/errno_loc.c).
++ *
++ * This is paired with musl's own crt/crt1.c + crt/${ARCH}/crt_arch.h, which
++ * define _start and call _start_c() -> __libc_start_main(main, argc, argv, ...).
++ * crt1.c passes extra (init/fini) arguments; under both the SysV AMD64 and the
++ * AAPCS64 ABIs the unused register arguments are simply ignored, so the
++ * 3-argument definition is safe.
++ *
++ * The one piece of __libc_start_main we MUST keep is setting libc.page_size from
++ * the aux vector (AT_PAGESZ). On archs without a compile-time PAGE_SIZE -- such
++ * as aarch64, where the page size is configurable (4K/16K/64K) -- musl resolves
++ * PAGE_SIZE to the runtime libc.page_size (src/internal/libc.h). malloc's
++ * __expand_heap() rounds each request up with `n += -n & PAGE_SIZE-1`, so a zero
++ * page_size rounds the size to 0 and the very first malloc mmaps 0 bytes (EINVAL
++ * -> NULL -> tcc_error -> crash). On x86_64 PAGE_SIZE is the constant 4096 and
++ * libc.page_size is unused, so this loop is harmless there.
++ */
++
++#include "libc.h"		/* struct __libc / libc / page_size, size_t */
++
++#define AT_PAGESZ 6
++
++extern char **__environ;
++
++int __libc_start_main(int (*main)(int, char **, char **), int argc, char **argv)
++{
++	char **envp = argv + argc + 1;
++	size_t i, *auxv;
++	__environ = envp;
++	for (i = 0; envp[i]; i++);
++	libc.auxv = auxv = (void *)(envp + i + 1);
++	for (i = 0; auxv[i]; i += 2)
++		if (auxv[i] == AT_PAGESZ)
++			libc.page_size = auxv[i + 1];
++	exit(main(argc, argv, envp));
++	return 0;
++}
+--- /dev/null
++++ b/libstub.c
+@@ -0,0 +1,7 @@
++/* SPDX-License-Identifier: MIT */
++/* Single dummy symbol so `tcc -ar` (which rejects empty archives) can build the
++ * stub libm.a/libpthread.a/... archives. musl folds libm, librt, libpthread,
++ * libdl, libutil, libresolv, libxnet and libcrypt into libc.a, but tcc and ld
++ * still need the named archives to exist to satisfy -lm/-lpthread/etc. The real
++ * symbols resolve from libc.a; these archives only need to exist. */
++static int __musl_stub_lib;
+--- a/src/internal/syscall.h
++++ b/src/internal/syscall.h
+@@ -331,7 +331,7 @@
+ #define __sys_open_cp(...) __SYSCALL_DISP(__sys_open_cp,,__VA_ARGS__)
+ #define sys_open_cp(...) __syscall_ret(__sys_open_cp(__VA_ARGS__))
+ 
+-hidden void __procfdname(char __buf[static 15+3*sizeof(int)], unsigned);
++hidden void __procfdname(char __buf[], unsigned);
+ 
+ hidden void *__vdsosym(const char *, const char *);
+ 
+--- a/src/network/lookup.h
++++ b/src/network/lookup.h
+@@ -43,9 +43,9 @@
+ #define MAXADDRS 48
+ #define MAXSERVS 2
+ 
+-hidden int __lookup_serv(struct service buf[static MAXSERVS], const char *name, int proto, int socktype, int flags);
+-hidden int __lookup_name(struct address buf[static MAXADDRS], char canon[static 256], const char *name, int family, int flags);
+-hidden int __lookup_ipliteral(struct address buf[static 1], const char *name, int family);
++hidden int __lookup_serv(struct service buf[], const char *name, int proto, int socktype, int flags);
++hidden int __lookup_name(struct address buf[], char canon[], const char *name, int family, int flags);
++hidden int __lookup_ipliteral(struct address buf[], const char *name, int family);
+ 
+ hidden int __get_resolv_conf(struct resolvconf *, char *, size_t);
+ hidden int __res_msend_rc(int, const unsigned char *const *, const int *, unsigned char *const *, int *, int, const struct resolvconf *);
+--- a/src/network/lookup_ipliteral.c
++++ b/src/network/lookup_ipliteral.c
+@@ -9,7 +9,7 @@
+ #include <ctype.h>
+ #include "lookup.h"
+ 
+-int __lookup_ipliteral(struct address buf[static 1], const char *name, int family)
++int __lookup_ipliteral(struct address buf[], const char *name, int family)
+ {
+ 	struct in_addr a4;
+ 	struct in6_addr a6;
+--- a/src/network/lookup_name.c
++++ b/src/network/lookup_name.c
+@@ -23,7 +23,7 @@
+ 	return !*s;
+ }
+ 
+-static int name_from_null(struct address buf[static 2], const char *name, int family, int flags)
++static int name_from_null(struct address buf[], const char *name, int family, int flags)
+ {
+ 	int cnt = 0;
+ 	if (name) return 0;
+@@ -41,12 +41,12 @@
+ 	return cnt;
+ }
+ 
+-static int name_from_numeric(struct address buf[static 1], const char *name, int family)
++static int name_from_numeric(struct address buf[], const char *name, int family)
+ {
+ 	return __lookup_ipliteral(buf, name, family);
+ }
+ 
+-static int name_from_hosts(struct address buf[static MAXADDRS], char canon[static 256], const char *name, int family)
++static int name_from_hosts(struct address buf[], char canon[], const char *name, int family)
+ {
+ 	char line[512];
+ 	size_t l = strlen(name);
+@@ -130,7 +130,7 @@
+ 	return 0;
+ }
+ 
+-static int name_from_dns(struct address buf[static MAXADDRS], char canon[static 256], const char *name, int family, const struct resolvconf *conf)
++static int name_from_dns(struct address buf[], char canon[], const char *name, int family, const struct resolvconf *conf)
+ {
+ 	unsigned char qbuf[2][280], abuf[2][512];
+ 	const unsigned char *qp[2] = { qbuf[0], qbuf[1] };
+@@ -166,7 +166,7 @@
+ 	return EAI_FAIL;
+ }
+ 
+-static int name_from_dns_search(struct address buf[static MAXADDRS], char canon[static 256], const char *name, int family)
++static int name_from_dns_search(struct address buf[], char canon[], const char *name, int family)
+ {
+ 	char search[256];
+ 	struct resolvconf conf;
+@@ -284,7 +284,7 @@
+ 	return b->sortkey - a->sortkey;
+ }
+ 
+-int __lookup_name(struct address buf[static MAXADDRS], char canon[static 256], const char *name, int family, int flags)
++int __lookup_name(struct address buf[], char canon[], const char *name, int family, int flags)
+ {
+ 	int cnt = 0, i, j;
+ 
+--- a/src/network/lookup_serv.c
++++ b/src/network/lookup_serv.c
+@@ -9,7 +9,7 @@
+ #include "lookup.h"
+ #include "stdio_impl.h"
+ 
+-int __lookup_serv(struct service buf[static MAXSERVS], const char *name, int proto, int socktype, int flags)
++int __lookup_serv(struct service buf[], const char *name, int proto, int socktype, int flags)
+ {
+ 	char line[128];
+ 	int cnt = 0;
+--- a/src/process/system.c
++++ b/src/process/system.c
+@@ -32,7 +32,7 @@
+ 	posix_spawnattr_setsigmask(&attr, &old);
+ 	posix_spawnattr_setsigdefault(&attr, &reset);
+ 	posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETSIGDEF|POSIX_SPAWN_SETSIGMASK);
+-	ret = posix_spawn(&pid, "/bin/sh", 0, &attr,
++	ret = posix_spawnp(&pid, "sh", 0, &attr,
+ 		(char *[]){"sh", "-c", (char *)cmd, 0}, __environ);
+ 	posix_spawnattr_destroy(&attr);
+ 
+--- a/src/stdio/popen.c
++++ b/src/stdio/popen.c
+@@ -51,7 +51,7 @@
+ 	e = ENOMEM;
+ 	if (!posix_spawn_file_actions_init(&fa)) {
+ 		if (!posix_spawn_file_actions_adddup2(&fa, p[1-op], 1-op)) {
+-			if (!(e = posix_spawn(&pid, "/bin/sh", &fa, 0,
++			if (!(e = posix_spawnp(&pid, "sh", &fa, 0,
+ 			    (char *[]){ "sh", "-c", (char *)cmd, 0 }, __environ))) {
+ 				posix_spawn_file_actions_destroy(&fa);
+ 				f->pipe_pid = pid;

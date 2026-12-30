@@ -1,0 +1,161 @@
+#!/kaem --verbose --strict
+# SPDX-License-Identifier: MIT
+#
+# Build tcc and musl with tcc_cc and the tools of stage0-posix. There is no shell yet: kaem runs
+# commands, and has variables, but not much more. All scripts it runs are in this directory.
+#
+#   ARCH    amd64 or aarch64, as in stage0-posix
+#   TARGET  X86_64 or ARM64, as in tcc
+#   M2LIBC  the M2libc directory of stage0-posix
+#   TCC_CC  the directory with the C library of tcc_cc
+#   SRC     this directory, which also has the source archives
+#   PREFIX  where to install tcc and musl
+#   PATH    the programs of stage0-posix and tcc_cc
+#
+# The steps are:
+#
+#   1. tcc_cc compiles tcc 0.9.26 to tcc_s, which does not support floating point
+#   2. tcc_s compiles the part of musl that tcc needs
+#   3. tcc 0.9.26 compiles itself until the result does not change
+#   4. tcc 0.9.26 compiles all of musl
+#   5. tcc 0.9.26 compiles tcc 0.9.27
+#   6. tcc 0.9.27 compiles all of musl
+
+INCLUDE=${PREFIX}/include
+LIBDIR=${PREFIX}/lib
+CFLAGS=${SRC}/cflags
+TCC26=${SRC}/tcc-0.9.26-1147-gee75a10c
+TCC27=${SRC}/tcc-0.9.27
+MUSL=${SRC}/musl-1.1.24
+PATH=${SRC}/bin:${PATH}
+
+mkdir -p ${PREFIX}/bin
+mkdir -p ${INCLUDE}
+mkdir -p ${LIBDIR}/tcc
+mkdir -p ${SRC}/bin
+
+# A patch program
+
+cd ${SRC}
+tcc_cc -a ${ARCH} -o patch.sl64 ${TCC_CC}/stdlib.c patch.c
+stack_c -i ${TCC_CC}/stack_c_intro_${ARCH}.M1 patch.sl64 -o patch.M1
+blood-elf --64 --little-endian -f patch.M1 -o patch-footer.M1
+M1 --architecture ${ARCH} --little-endian -f patch.M1 -f patch-footer.M1 -o patch.hex2
+hex2 --architecture ${ARCH} --little-endian --base-address 0x00600000 -f ${M2LIBC}/${ARCH}/ELF-${ARCH}-debug.hex2 -f patch.hex2 -o bin/patch
+
+# Sources
+
+ungz --file tcc-0.9.26-1147-gee75a10c.tar.gz --output tcc-0.9.26.tar
+unbz2 --file tcc-0.9.27.tar.bz2 --output tcc-0.9.27.tar
+ungz --file musl-1.1.24.tar.gz --output musl-1.1.24.tar
+untar --non-strict --file tcc-0.9.26.tar
+untar --non-strict --file tcc-0.9.27.tar
+untar --non-strict --file musl-1.1.24.tar
+
+cd ${TCC26}
+patch ${SRC}/tcc-0.9.26.patch ${SRC}/tcc-0.9.26-target.patch
+catm config.h
+
+cd ${TCC27}
+patch ${SRC}/tcc-0.9.27.patch ${SRC}/tcc-0.9.27-target.patch
+catm config.h
+
+cd ${MUSL}
+mkdir -p glue
+mkdir -p obj/include/bits
+mkdir -p obj/src/internal
+mkdir -p src/internal/aarch64
+mkdir -p src/stdarg
+patch ${SRC}/musl.patch ${SRC}/musl-target.patch
+kaem --verbose --strict --file ${SRC}/headers.kaem
+kaem --verbose --strict --file ${SRC}/headers-target.kaem
+
+# 1. tcc 0.9.26 without floating point
+
+cd ${TCC26}
+tcc_cc -a ${ARCH} -o tcc_s.sl64 -D BOOTSTRAP=1 -D HAVE_LONG_LONG=1 -D TCC_TARGET_${TARGET}=1 -D CONFIG_TCCDIR=\"${LIBDIR}/tcc\" -D CONFIG_SYSROOT=\"/\" -D CONFIG_TCC_CRTPREFIX=\"${LIBDIR}\" -D CONFIG_TCC_ELFINTERP=\"/non-existent\" -D CONFIG_TCC_SYSINCLUDEPATHS=\"${INCLUDE}\" -D TCC_LIBGCC=\"${LIBDIR}/libc.a\" -D CONFIG_TCC_LIBTCC1_MES=0 -D CONFIG_TCCBOOT=1 -D CONFIG_TCC_STATIC=1 -D CONFIG_USE_LIBGCC=1 -D TCC_VERSION=\"0.9.26\" -D ONE_SOURCE=1 ${TCC_CC}/stdlib.c tcc.c
+stack_c -i ${TCC_CC}/stack_c_intro_${ARCH}.M1 tcc_s.sl64 -o tcc_s.M1
+blood-elf --64 --little-endian -f tcc_s.M1 -o tcc_s-footer.M1
+M1 --architecture ${ARCH} --little-endian -f tcc_s.M1 -f tcc_s-footer.M1 -o tcc_s.hex2
+hex2 --architecture ${ARCH} --little-endian --base-address 0x00600000 -f ${M2LIBC}/${ARCH}/ELF-${ARCH}-debug.hex2 -f tcc_s.hex2 -o ${SRC}/bin/tcc_s
+tcc_s -version
+
+# 2. The part of musl that tcc needs
+
+CC=tcc_s
+O=${SRC}/musl-subset-s
+mkdir -p ${O}
+cd ${MUSL}
+kaem --verbose --strict --file ${SRC}/libc-subset.kaem
+kaem --verbose --strict --file ${SRC}/startfiles.kaem
+cd ${TCC26}
+kaem --verbose --strict --file ${SRC}/libtcc1.kaem
+
+# 3. tcc 0.9.26 compiles itself
+
+OUT=${SRC}/bin/tcc-boot0
+kaem --verbose --strict --file ${SRC}/tcc-0.9.26.kaem
+
+# tcc_s cannot compile floating point constants, so compile musl again
+CC=tcc-boot0
+O=${SRC}/musl-subset-boot0
+mkdir -p ${O}
+cd ${MUSL}
+kaem --verbose --strict --file ${SRC}/libc-subset.kaem
+cd ${TCC26}
+OUT=${SRC}/bin/tcc-boot1
+kaem --verbose --strict --file ${SRC}/tcc-0.9.26.kaem
+CC=tcc-boot1
+OUT=${SRC}/bin/tcc-boot2
+kaem --verbose --strict --file ${SRC}/tcc-0.9.26.kaem
+
+# The result has to be the same if it compiles itself again
+cd ${SRC}/bin
+sha256sum -o ${SRC}/tcc-boot2.sha256 tcc-boot2
+cp tcc-boot2 tcc-0.9.26
+chmod 755 tcc-0.9.26
+cd ${TCC26}
+CC=tcc-0.9.26
+kaem --verbose --strict --file ${SRC}/tcc-0.9.26.kaem
+cd ${SRC}/bin
+sha256sum -c ${SRC}/tcc-boot2.sha256
+
+# 4. All of musl
+
+O=${SRC}/musl-0.9.26
+mkdir -p ${O}
+cd ${MUSL}
+kaem --verbose --strict --file ${SRC}/libc.kaem
+kaem --verbose --strict --file ${SRC}/startfiles.kaem
+
+# 5. tcc 0.9.27
+
+cd ${TCC27}
+OUT=${PREFIX}/bin/tcc
+kaem --verbose --strict --file ${SRC}/tcc-0.9.27.kaem
+chmod 755 ${PREFIX}/bin/tcc
+
+# 6. All of musl
+
+CC=${PREFIX}/bin/tcc
+O=${SRC}/musl-0.9.27
+mkdir -p ${O}
+kaem --verbose --strict --file ${SRC}/libtcc1.kaem
+cd ${MUSL}
+kaem --verbose --strict --file ${SRC}/libc.kaem
+kaem --verbose --strict --file ${SRC}/startfiles.kaem
+
+# Empty libraries for -lm and others, since musl has everything in libc.a
+${CC} -c libstub.c -o ${O}/libstub.o
+${CC} -ar rc ${LIBDIR}/libm.a ${O}/libstub.o
+${CC} -ar rc ${LIBDIR}/libpthread.a ${O}/libstub.o
+${CC} -ar rc ${LIBDIR}/librt.a ${O}/libstub.o
+${CC} -ar rc ${LIBDIR}/libdl.a ${O}/libstub.o
+${CC} -ar rc ${LIBDIR}/libutil.a ${O}/libstub.o
+${CC} -ar rc ${LIBDIR}/libresolv.a ${O}/libstub.o
+${CC} -ar rc ${LIBDIR}/libxnet.a ${O}/libstub.o
+${CC} -ar rc ${LIBDIR}/libcrypt.a ${O}/libstub.o
+
+cd ${SRC}
+${CC} -static -o hello hello.c
+./hello

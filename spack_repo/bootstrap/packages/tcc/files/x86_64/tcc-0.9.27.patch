@@ -1,0 +1,39 @@
+Changes to tcc 0.9.27 for x86_64.
+
+* tccelf.c: relocate the GOT and PLT of static executables
+* x86_64-asm.h: support ldmxcsr and stmxcsr, which musl uses
+
+--- a/tccelf.c
++++ b/tccelf.c
+@@ -1837,7 +1837,7 @@
+         /* On X86 gdb 7.3 works in any case but gdb 6.6 will crash if SHF_ALLOC
+         checking is removed */
+ #else
+-        if (s->reloc && s != s1->got)
++        if (s->reloc)
+         /* On X86_64 gdb 7.3 will crash if SHF_ALLOC checking is present */
+ #endif
+             relocate_section(s1, s);
+@@ -2215,8 +2215,10 @@
+ 	tidy_section_headers(s1, sec_order);
+ 
+         /* Perform relocation to GOT or PLT entries */
+-        if (file_type == TCC_OUTPUT_EXE && s1->static_link)
++        if (file_type == TCC_OUTPUT_EXE && s1->static_link) {
+             fill_got(s1);
++            relocate_plt(s1);
++        }
+         else if (s1->got)
+             fill_local_got_entries(s1);
+     }
+--- a/x86_64-asm.h
++++ b/x86_64-asm.h
+@@ -350,6 +350,8 @@
+     DEF_ASM_OP1(ffreep, 0xdfc0, 4, OPC_REG, OPT_ST )
+     DEF_ASM_OP1(fxsave, 0x0fae, 0, OPC_MODRM, OPT_EA )
+     DEF_ASM_OP1(fxrstor, 0x0fae, 1, OPC_MODRM, OPT_EA )
++    DEF_ASM_OP1(ldmxcsr, 0x0fae, 2, OPC_MODRM, OPT_EA )
++    DEF_ASM_OP1(stmxcsr, 0x0fae, 3, OPC_MODRM, OPT_EA )
+     /* The *q forms of fxrstor/fxsave use a REX prefix.
+        If the operand would use extended registers we would have to modify
+        it instead of generating a second one.  Currently that's no

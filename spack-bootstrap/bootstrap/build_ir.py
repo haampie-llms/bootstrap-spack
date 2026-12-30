@@ -24,7 +24,7 @@ import re
 import sys
 import tempfile
 import types
-from typing import Any, Callable, Dict, Iterator, List, NamedTuple, Optional
+from typing import Any, Callable, Dict, Iterator, List, NamedTuple, Optional, Tuple
 
 import spack.build_environment
 import spack.builder
@@ -549,17 +549,27 @@ def _lower(
     if not pkg.has_code:
         tracer.emit("mkdirp", variable("src"))
     elif "sha256" in version:
-        urls[version["sha256"]] = pkg.url_for_version(spec.version)
-        tracer.emit("unpack", version["sha256"], variable("src"))
+        url = pkg.url_for_version(spec.version)
+        urls[version["sha256"]] = url
+        if version.get("expand", True):
+            tracer.emit("unpack", version["sha256"], variable("src"))
+        else:
+            tracer.emit("mkdirp", variable("src"))
+            tracer.emit("install", *_archive(version["sha256"], url))
     else:
         raise Unsupported(f"no sha256 for version {spec.version}")
     for resource in _resources(pkg):
         sha256 = getattr(resource.fetcher, "digest", None)
-        if not sha256 or len(sha256) != 64 or not isinstance(resource.placement, str):
-            raise Unsupported("resource without sha256 or placement")
+        if not sha256 or len(sha256) != 64:
+            raise Unsupported("resource without sha256")
         if resource.destination:
             raise Unsupported("resource with a destination")
         urls[sha256] = resource.fetcher.url
+        if not resource.fetcher.expand_archive:
+            tracer.emit("install", *_archive(sha256, resource.fetcher.url))
+            continue
+        if not isinstance(resource.placement, str):
+            raise Unsupported("resource without placement")
         tracer.emit("unpack", sha256, os.path.join(variable("src"), resource.placement))
     tracer.lines.append(f"cwd {quote(tracer.cwd)}")
 
@@ -591,6 +601,11 @@ def _lower(
             for fn in phase.run_after
         ]
         phase.execute()
+
+
+def _archive(sha256: str, url: str) -> Tuple[str, str]:
+    """Where an archive is, and where recipes expect it if it is not expanded."""
+    return variable(f"file:{sha256}"), os.path.join(variable("src"), url.split("/")[-1])
 
 
 def _resources(pkg: spack.package_base.PackageBase) -> List[Any]:

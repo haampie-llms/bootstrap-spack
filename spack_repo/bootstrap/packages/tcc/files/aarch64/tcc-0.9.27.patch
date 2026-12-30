@@ -1,0 +1,221 @@
+Changes to tcc 0.9.27 for aarch64.
+
+* aarch64-asm.c: an assembler for directives like .int, but not for instructions
+* arm64-gen.c: fixes for loads and stores of constants, conversions to long double, and va_list
+* lib/alloca-arm64.S: alloca, which tcc does not have for this target
+
+--- /dev/null
++++ b/aarch64-asm.c
+@@ -0,0 +1,102 @@
++/*************************************************************/
++/*
++ *  AArch64 dummy assembler for TCC
++ *
++ *  tcc 0.9.26 ships no arm64 assembler, so any inline asm() errors out with
++ *  "inline asm() not supported".  This minimal backend defines CONFIG_TCC_ASM
++ *  and supports only the data-emitting directives handled generically by
++ *  tccasm.c (.byte/.word/.int/.long, .align, .skip, labels, .global).  Real
++ *  instruction mnemonics are rejected.  That is enough for the mes libc
++ *  primitives, which emit raw aarch64 instruction words via __asm__(".int 0x..")
++ *  and reach symbols (main, __init_io, ...) through ordinary C calls — exactly
++ *  the approach mes already uses for 32-bit arm (lib/linux/arm-mes-gcc/*.c).
++ */
++
++#ifdef TARGET_DEFS_ONLY
++
++#define CONFIG_TCC_ASM
++#define NB_ASM_REGS 32
++
++ST_FUNC void g(int c);
++ST_FUNC void gen_le16(int c);
++ST_FUNC void gen_le32(int c);
++
++/*************************************************************/
++#else
++/*************************************************************/
++
++#include "tcc.h"
++
++static void asm_error(void)
++{
++    tcc_error("AArch64 asm not implemented (only .int/.word data directives are supported).");
++}
++
++/* XXX: make it faster ? */
++ST_FUNC void g(int c)
++{
++    int ind1;
++    if (nocode_wanted)
++        return;
++    ind1 = ind + 1;
++    if (ind1 > cur_text_section->data_allocated)
++        section_realloc(cur_text_section, ind1);
++    cur_text_section->data[ind] = c;
++    ind = ind1;
++}
++
++ST_FUNC void gen_le16 (int i)
++{
++    g(i);
++    g(i>>8);
++}
++
++ST_FUNC void gen_le32 (int i)
++{
++    gen_le16(i);
++    gen_le16(i>>16);
++}
++
++ST_FUNC void gen_expr32(ExprValue *pe)
++{
++    gen_le32(pe->v);
++}
++
++ST_FUNC void asm_opcode(TCCState *s1, int opcode)
++{
++    asm_error();
++}
++
++ST_FUNC void subst_asm_operand(CString *add_str, SValue *sv, int modifier)
++{
++    asm_error();
++}
++
++/* generate prolog and epilog code for asm statement */
++ST_FUNC void asm_gen_code(ASMOperand *operands, int nb_operands,
++                         int nb_outputs, int is_output,
++                         uint8_t *clobber_regs,
++                         int out_reg)
++{
++}
++
++ST_FUNC void asm_compute_constraints(ASMOperand *operands,
++                                    int nb_operands, int nb_outputs,
++                                    const uint8_t *clobber_regs,
++                                    int *pout_reg)
++{
++}
++
++ST_FUNC void asm_clobber(uint8_t *clobber_regs, const char *str)
++{
++    asm_error();
++}
++
++ST_FUNC int asm_parse_regvar (int t)
++{
++    asm_error();
++    return -1;
++}
++
++/*************************************************************/
++#endif /* ndef TARGET_DEFS_ONLY */
+--- a/arm64-gen.c
++++ b/arm64-gen.c
+@@ -537,6 +537,16 @@
+         return;
+     }
+ 
++    if (svr == (VT_CONST | VT_LVAL)) {
++        arm64_movimm(30, svcul); // use x30 for address
++        if (IS_FREG(r))
++            arm64_ldrv(arm64_type_size(svtt), fltr(r), 30, 0);
++        else
++            arm64_ldrx(!(svtt & VT_UNSIGNED), arm64_type_size(svtt),
++                       intr(r), 30, 0);
++        return;
++    }
++
+     printf("load(%x, (%x, %x, %llx))\n", r, svtt, sv->r, (long long)svcul);
+     assert(0);
+ }
+@@ -574,6 +584,15 @@
+         return;
+     }
+ 
++    if (svr == (VT_CONST | VT_LVAL)) {
++        arm64_movimm(30, svcul); // use x30 for address
++        if (IS_FREG(r))
++            arm64_strv(arm64_type_size(svtt), fltr(r), 30, 0);
++        else
++            arm64_strx(arm64_type_size(svtt), intr(r), 30, 0);
++        return;
++    }
++
+     printf("store(%x, (%x, %x, %llx))\n", r, svtt, sv->r, (long long)svcul);
+     assert(0);
+ }
+@@ -1077,7 +1096,11 @@
+ {
+     int r;
+     --vtop; // we don't need the "arg"
+-    gaddrof();
++    /* musl's AAPCS64 va_list is array-form (struct[1]); a local decays to a
++       pointer via gaddrof, but a parameter has already been adjusted to a
++       pointer at declaration time, so gaddrof would give &param instead of
++       the pointer value.  Only gaddrof for the array (local) case. */
++    if (vtop->type.t & VT_ARRAY) gaddrof();
+     r = intr(gv(RC_INT));
+ 
+     if (arm64_func_va_list_stack) {
+@@ -1120,7 +1143,8 @@
+         fsize = size;
+     }
+ 
+-    gaddrof();
++    /* See arm64-va-start-param-decay: only gaddrof a local va_list (array). */
++    if (vtop->type.t & VT_ARRAY) gaddrof();
+     r0 = intr(gv(RC_INT));
+     r1 = get_reg(RC_INT);
+     vtop[0].r = r1 | lvalue_type(t->t);
+@@ -1721,7 +1745,8 @@
+ 
+ ST_FUNC void gen_cvt_ftof(int t)
+ {
+-    int f = vtop[0].type.t;
++    int f = vtop[0].type.t & VT_BTYPE;
++    t &= VT_BTYPE;
+     assert(t == VT_FLOAT || t == VT_DOUBLE || t == VT_LDOUBLE);
+     assert(f == VT_FLOAT || f == VT_DOUBLE || f == VT_LDOUBLE);
+     if (t == f)
+--- /dev/null
++++ b/lib/alloca-arm64.S
+@@ -0,0 +1,19 @@
++/* SPDX-License-Identifier: MIT
++ *
++ * AArch64 alloca, the analogue of upstream tcc's lib/alloca86_64.S. The
++ * bootstrappable tcc 0.9.26 fork does not inline alloca(); a source-level
++ * alloca(n) compiles to `bl alloca` (size in x0, result in x0). musl ships no
++ * such symbol, so this trampoline supplies it. tcc's arm64 assembler accepts
++ * only .int/.word data directives, so each instruction is its raw little-endian
++ * opcode -- the exact encodings arm64-gen.c emits for VLAs. It is a leaf
++ * function: on AArch64 the return address is in x30 (not on the stack, unlike
++ * x86's pop/repush), and the lowered sp is reclaimed for free by every caller's
++ * `mov sp,x29` epilogue (arm64-gen.c gfunc_epilog).
++ */
++.globl alloca
++alloca:
++    .int 0x91003c00   /* add x0, x0, #15   ; round the request size up... */
++    .int 0x927cec00   /* bic x0, x0, #15   ; ...to a multiple of 16        */
++    .int 0xcb2063ff   /* sub sp, sp, x0    ; grow the stack                */
++    .int 0x910003e0   /* mov x0, sp        ; return a pointer to the block */
++    .int 0xd65f03c0   /* ret               ; br x30                        */
+--- a/libtcc.c
++++ b/libtcc.c
+@@ -54,6 +54,7 @@
+ #ifdef TCC_TARGET_ARM64
+ #include "arm64-gen.c"
+ #include "arm64-link.c"
++#include "aarch64-asm.c"
+ #endif
+ #ifdef TCC_TARGET_C67
+ #include "c67-gen.c"
+--- a/tcc.h
++++ b/tcc.h
+@@ -328,6 +328,7 @@
+ #ifdef TCC_TARGET_ARM64
+ # include "arm64-gen.c"
+ # include "arm64-link.c"
++# include "aarch64-asm.c"
+ #endif
+ #ifdef TCC_TARGET_C67
+ # define TCC_TARGET_COFF

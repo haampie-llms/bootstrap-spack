@@ -1,13 +1,12 @@
 # bootstrap-spack
 
-Builds a GCC 16.2, glibc 2.44 and binutils 2.47 toolchain from
-[shpack](https://github.com/haampie/shpack)'s tcc + musl seed, from ordinary `package.py` recipes,
-with or without Spack. The path is tcc, GCC 4.7 and GCC 9.5, which are statically linked to musl,
-then glibc, and finally a GCC that is dynamically linked to glibc.
+Builds a GCC 16.2, glibc 2.44 and binutils 2.47 toolchain from source, from ordinary `package.py`
+recipes, with or without Spack. The only programs that are not built from source are the two of
+[stage0-posix](https://github.com/oriansj/stage0-posix), which are a few hundred bytes each.
 
-Status: work in progress. Up to GCC 4.7, installs with and without Spack have been verified to be
-identical on aarch64. The packages from GCC 16 and glibc onwards have not been built successfully
-yet, and nothing has been built on x86_64.
+The path is stage0-posix, [tcc_cc](https://github.com/haampie-llms/tcc_cc), tcc with musl, make,
+other basic tools, a shell, GCC 4.7 and GCC 9.5, which are statically linked to musl, then glibc,
+and finally a GCC that is dynamically linked to glibc.
 
 Spack evaluates the recipes of a concrete spec into a list of instructions, and writes them to
 `spec.json`. That file can be installed in two ways, with the same result:
@@ -18,37 +17,44 @@ Spack evaluates the recipes of a concrete spec into a list of instructions, and 
 
 ## Usage
 
+To install with Spack, on Linux (SPACK is the path to spack):
+
 ```sh
-# Generate a spec with instructions, and download its sources. SPACK is the path to spack.
-bin/spack lower generate --target aarch64 -o specs/gcc-aarch64.json gcc
-bin/spack lower mirror specs/gcc-aarch64.json mirror
-
-# Build the seeds, from a clean checkout of shpack that has its distfiles. The m2-tcc_cc branch of
-# https://github.com/haampie-llms/shpack has no generated compiler output in it.
-bin/spack -c config:install_tree:root:STORE lower seeds specs/gcc-aarch64.json SHPACK
-(cd SHPACK/seed && ./bootstrap-seeds/POSIX/AArch64/kaem-optional-seed kaem.aarch64)
-
-# Install without Spack, with the tcc that was just built
-tcc -static -o bootstrap-spack runtime/bootstrap-spack.c
-./bootstrap-spack install specs/gcc-aarch64.json --store STORE --stage STAGE --mirror mirror -j8
+bin/spack -c config:install_tree:root:STORE install specs/gcc-aarch64.json
 ```
 
-The seeds are `tcc` (with musl), `dash-boot`, and the tools in between. They are built by shpack's
-kaem scripts, since there is no shell yet. `spack lower seeds` modifies these scripts such that all
-packages end up in the prefixes that Spack uses by default.
+To install without Spack, only the sources are needed, which can be downloaded on another machine:
 
-To install with Spack, set `config:install_tree:root` to the same `STORE`, add the mirror, and
-register the seeds with `bin/spack lower register-seeds FILE`.
+```sh
+bin/spack lower mirror specs/gcc-aarch64.json mirror
+```
+
+Then:
+
+```sh
+sh specs/start-aarch64.sh STORE STAGE mirror
+STAGE/bootstrap-spack install specs/gcc-aarch64.json --store STORE --stage STAGE --mirror mirror -j 8
+```
+
+There is no compiler yet to build the C program with. So the first line runs a shell script that is
+generated from the instructions of the first three packages, and then builds the C program with tcc.
+It uses `sh`, `tar`, `gzip`, `sha256sum` and basic utilities of the host.
+
+After a change to a recipe, generate the files in `specs` again, for both targets:
+
+```sh
+bin/spack lower generate --target aarch64 -o specs/gcc-aarch64.json gcc
+bin/spack lower start -o specs/start-aarch64.sh specs/gcc-aarch64.json
+```
 
 ## The spec file
 
-It is a regular Spack spec file. Nodes have three more keys, which Spack ignores and which are not
+It is a regular Spack spec file. Nodes have two more keys, which Spack ignores and which are not
 part of the DAG hash:
 
 * `instructions`: an opcode and quoted strings per line. `${name}` is a variable, `#` starts a
   location in the recipe.
 * `sources`: where to find the archives, patches and files that the instructions refer to by sha256.
-* `seed`: the package is not built.
 
 `package_hash` is the hash of the instructions without locations. So the DAG hash covers the exact
 build procedure and the checksums of all sources, but not URLs, nor recipe changes that do not
@@ -64,11 +70,12 @@ error when the instructions are generated.
 * `spack_repo/bootstrap`: the recipes
 * `spack-bootstrap`: Spack extension with the `spack lower` command
 * `runtime`: the C program
-* `specs`: generated spec files; a test checks that they are up to date
+* `specs`: generated spec files and scripts; a test checks that they are up to date
 * `tests`: run with `python3 -m pytest tests`, with `SPACK_ROOT` set
 
 ## License
 
-Apache-2.0 or MIT, except for the patches and makefiles in `spack_repo/bootstrap/packages`, which
-come from shpack: see `LICENSE-shpack`. The glibc patch consists of changes from glibc's release
-branch, and has the license of glibc (LGPL-2.1-or-later for most files).
+Apache-2.0 or MIT, except for the patches and the files in `files` directories in
+`spack_repo/bootstrap/packages`. Those have the license in the file itself, or else the license of
+the package that they are for. Where that is MIT, see `LICENSE-build-files`. Several makefiles come
+from [live-bootstrap](https://github.com/fosslinux/live-bootstrap).

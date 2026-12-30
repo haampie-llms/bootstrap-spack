@@ -50,7 +50,7 @@ def test_mirror_resumes_and_continues(server, tmp_path: pathlib.Path):
     ]
     data = {"spec": {"nodes": [{"name": "a", "sources": sources}]}}
     with pytest.raises(spack.error.SpackError) as e:
-        specfile.mirror(data, "", str(tmp_path))
+        specfile.mirror(data["spec"]["nodes"], "", str(tmp_path))
     assert "missing.tar.gz" in e.value.long_message and "/a.tar.gz" not in e.value.long_message
     result = tmp_path / "_source-cache" / "archive" / sha256[:2] / f"{sha256}.tar.gz"
     assert result.read_bytes() == CONTENT
@@ -60,5 +60,5 @@ def test_mirror_resumes_and_continues(server, tmp_path: pathlib.Path):
 def test_mirror_wrong_checksum(server, tmp_path: pathlib.Path):
     source = {"url": f"http://127.0.0.1:{server.server_port}/a.tar.gz", "sha256": "1" * 64}
     with pytest.raises(spack.error.SpackError):
-        specfile.mirror({"spec": {"nodes": [{"sources": [source]}]}}, "", str(tmp_path))
+        specfile.mirror([{"sources": [source]}], "", str(tmp_path))
     assert not [p for p in tmp_path.rglob("*") if p.is_file()]

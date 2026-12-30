@@ -1,16 +1,17 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 """Base classes of the bootstrap packages.
 
-These are regular Spack packages, but nothing comes from the host: the seeds and the declared
-dependencies are the only things in PATH, and the build shell is the seed's.
+These are regular Spack packages, but nothing comes from the host. The only programs that are not
+built from source are the two of stage0-posix. PATH has the early tools and the declared
+dependencies, and the build shell is dash.
 
 Phases are also evaluated ahead of time, into the instructions of a spec.json file. For that,
 recipes can only import spack.package, and only use what `spack lower` implements of it."""
 
 from spack.package import *
 
-#: Packages that exist before Spack does, newest first, which is also their order in PATH
-SEEDS = (
+#: What all other packages are built with, newest first, which is also their order in PATH
+EARLY_TOOLS = (
     "dash-boot",
     "coreutils-boot",
     "bzip2-boot",
@@ -24,23 +25,79 @@ SEEDS = (
 )
 
 
-class SeedPackage(Package):
-    """Installed by the kaem scripts of shpack, before Spack can run. See `spack lower seeds`."""
+class EarlyPackage(Package):
+    """Packages that are built with the tools of stage0-posix, before there is a shell. Versions
+    and resources need ``expand=False``: archives are put in the source directory, and recipes
+    have to unpack them."""
 
-    #: Name of the build script in shpack/bootstrap
-    seed = ""
-    has_code = False
+    phases = ("edit", "build", "install")
 
-    def install(self, spec: Spec, prefix: Prefix) -> None:
-        raise InstallError(f"{self.name} is a seed, and must be registered: see README.md")
+    depends_on("stage0-posix", type="build")
+
+    @property
+    def arch(self) -> str:
+        """What stage0-posix calls the target."""
+        return {"aarch64": "aarch64", "x86_64": "amd64"}[str(self.spec.target.family)]
+
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        path = {dep.name: dep.prefix.bin for dep in self.spec.dependencies(deptype="build")}
+        env.set("PATH", ":".join(path[name] for name in sorted(path)))
+
+    def do_stage(self, mirror_only: bool = False) -> None:
+        source_path = self.stage.source_path
+        if self.stage.expanded:
+            return
+        self.stage.create()
+        mkdirp(source_path)
+        if not self.has_code:
+            return
+        self.do_fetch(mirror_only)
+        for stage in self.stage:
+            name = stage.default_fetcher.url.split("/")[-1]
+            install(stage.archive_file, join_path(source_path, name))
+
+    def tool(self, name: str) -> Executable:
+        return Executable(self.spec["stage0-posix"].prefix.bin.join(name))
+
+    def unpack(self, archive: str) -> None:
+        tar, extension = archive.rsplit(".", 1)
+        self.tool({"gz": "ungz", "bz2": "unbz2"}[extension])("--file", archive, "--output", tar)
+        self.tool("untar")("--non-strict", "--file", tar)
+
+    def kaem(self, script: str) -> None:
+        self.tool("kaem")("--verbose", "--strict", "--file", script)
+
+    def concatenate(self, dest: str, *files: str) -> None:
+        """Dest can be one of the files. Without files, it is empty."""
+        self.tool("catm")(f"{dest}.tmp", *files)
+        install(f"{dest}.tmp", dest)
+
+    def edit(self, spec: Spec, prefix: Prefix) -> None:
+        pass
+
+    def build(self, spec: Spec, prefix: Prefix) -> None:
+        pass
+
+
+class TccPackage(EarlyPackage):
+    """Packages that are built with tcc, before there is a shell. Make runs commands itself if
+    they do not have special characters."""
+
+    depends_on("tcc", type="build")
+
+    def make(self, *args: str) -> None:
+        MakeExecutable(self.spec["gmake-boot"].prefix.bin.make, jobs=1)(*args)
+
+    def apply_patch(self, name: str) -> None:
+        patch_exe = Executable(self.spec["patch-boot"].prefix.bin.patch)
+        patch_exe("-Np1", "-i", join_path(self.package_dir, name))
 
 
 class BootstrapPackage(Package):
     phases = ("edit", "build", "install")
-    seeds = SEEDS
 
-    for _seed in SEEDS:
-        depends_on(_seed, type="build")
+    for _tool in EARLY_TOOLS:
+        depends_on(_tool, type="build")
 
     @property
     def sh(self) -> str:
@@ -72,7 +129,7 @@ class BootstrapPackage(Package):
         filter_file("/bin/sh", self.sh, *files, string=True)
 
     def make(self, *args: str, parallel: bool = True) -> None:
-        # Parallel builds with the seed's make 3.82 are not reliable
+        # Parallel builds with make 3.82 are not reliable
         if "gmake" in self.spec:
             exe = MakeExecutable(self.spec["gmake"].prefix.bin.make, jobs=self.module.make_jobs)
         else:
@@ -83,10 +140,10 @@ class BootstrapPackage(Package):
         tools = {}
         for dep in self.spec.dependencies(deptype="build"):
             for node in dep.traverse(deptype="run"):
-                if node.name not in SEEDS:
+                if node.name not in EARLY_TOOLS:
                     tools[node.name] = node.prefix.bin
         path = [tools[name] for name in sorted(tools)]
-        path.extend(self.spec[name].prefix.bin for name in SEEDS)
+        path.extend(self.spec[name].prefix.bin for name in EARLY_TOOLS)
         env.set("PATH", ":".join(path))
         env.set("SHELL", self.sh)
         env.set("CONFIG_SHELL", self.sh)
@@ -99,7 +156,7 @@ class BootstrapPackage(Package):
         env.set("LC_ALL", "C")
 
     def do_stage(self, mirror_only: bool = False) -> None:
-        # Spack expects that tar detects compression, which the seed's tar 1.12 does not. This is
+        # Spack expects that tar detects compression, which tar 1.12 does not. This is
         # what the unpack instruction does.
         if self.stage.expanded:
             return
@@ -121,7 +178,7 @@ class BootstrapPackage(Package):
             decompress = self.spec["bzip2-boot"].prefix.bin.bzip2
         else:
             decompress = self.spec["gzip-boot"].prefix.bin.gzip
-        # The seed's tar does not support the pax format
+        # tar 1.12 does not support the pax format
         modern = self.spec.dependencies("tar", deptype="build")
         tar = (modern[0] if modern else self.spec["tar-boot"]).prefix.bin.tar
         script = """\

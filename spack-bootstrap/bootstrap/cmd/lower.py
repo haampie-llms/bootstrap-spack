@@ -6,8 +6,6 @@ import sys
 import spack.concretize
 import spack.config
 import spack.repo
-import spack.spec
-import spack.store
 from spack.extensions.bootstrap import specfile
 
 description = "generate spec.json files with build instructions"
@@ -26,11 +24,10 @@ def setup_parser(subparser):
     mirror = sp.add_parser("mirror", help="download the sources that a spec.json file needs")
     mirror.add_argument("file")
     mirror.add_argument("directory")
-    seeds = sp.add_parser("seeds", help="prepare a checkout of shpack to build the seeds")
-    seeds.add_argument("file")
-    seeds.add_argument("shpack", help="checkout of shpack, in which files are modified")
-    register = sp.add_parser("register-seeds", help="add the seeds in the store to the database")
-    register.add_argument("file")
+    mirror.add_argument("--package", help="only for this package and its dependencies")
+    start = sp.add_parser("start", help="write a script that builds tcc without a compiler")
+    start.add_argument("file")
+    start.add_argument("-o", "--output", required=True)
 
 
 def lower(parser, args):
@@ -46,16 +43,13 @@ def lower(parser, args):
     elif args.lower_command == "mirror":
         with open(args.file, encoding="utf-8") as f:
             data = json.load(f)
-        specfile.mirror(data, spack.repo.PATH.get_repo("bootstrap").root, args.directory)
-    elif args.lower_command == "seeds":
-        spec = spack.spec.Spec.from_specfile(args.file)
-        tree = os.path.abspath(args.shpack)
-        distfiles = os.path.join(tree, "distfiles")
-        specfile.write_seed_scripts(spec, tree, spack.store.STORE.root, distfiles)
-    elif args.lower_command == "register-seeds":
-        for node in spack.spec.Spec.from_specfile(args.file).traverse(order="post"):
-            if getattr(node.package, "seed", None):
-                if not os.path.isdir(node.prefix):
-                    raise SystemExit(f"error: {node.prefix} does not exist")
-                spack.store.STORE.layout.create_install_directory(node)
-                spack.store.STORE.db.add(node, explicit=False)
+        nodes = specfile.closure(data, args.package or data["spec"]["nodes"][0]["name"])
+        specfile.mirror(nodes, spack.repo.PATH.get_repo("bootstrap").root, args.directory)
+    elif args.lower_command == "start":
+        with open(args.file, encoding="utf-8") as f:
+            data = json.load(f)
+        root = os.path.dirname(os.path.dirname(os.path.abspath(args.file)))
+        spec = os.path.relpath(os.path.abspath(args.file), root)
+        text = specfile.start_script(data, spec, os.path.basename(args.output))
+        with open(args.output, "w", encoding="utf-8") as f:
+            f.write(text)

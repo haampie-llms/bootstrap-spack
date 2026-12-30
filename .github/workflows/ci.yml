@@ -1,0 +1,73 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SPACK_COMMIT: f0ee4c239c
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Get Spack
+        run: |
+          git clone --filter=blob:none https://github.com/spack/spack.git ~/spack
+          git -C ~/spack checkout "$SPACK_COMMIT"
+          pip install --break-system-packages pytest ruff==0.15.14
+      - name: Style
+        run: |
+          ruff check --line-length 99 --extend-ignore F403,F405 spack_repo spack-bootstrap tests
+          ruff format --check --line-length 99 spack_repo spack-bootstrap tests
+      - name: Tests
+        run: python3 -m pytest tests
+
+  # The first packages: tcc, musl, the tools up to a shell, and one that is built with those
+  bootstrap:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, target: x86_64}
+          - {runner: ubuntu-24.04-arm, target: aarch64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Get Spack
+        run: |
+          git clone --filter=blob:none https://github.com/spack/spack.git ~/spack
+          git -C ~/spack checkout "$SPACK_COMMIT"
+      - name: Download sources
+        run: bin/spack lower mirror "specs/gcc-$TARGET.json" mirror --package gmake
+      - name: Build tcc and the C program without a compiler
+        run: sh "specs/start-$TARGET.sh" "$PWD/store" stage mirror
+      - name: Install without Spack
+        run: |
+          stage/bootstrap-spack install "specs/gcc-$TARGET.json" --store store --stage stage \
+            --mirror mirror --package gmake -j "$(nproc)"
+          store/linux-*/gmake-[0-9]*/bin/make --version
+      - name: Install with Spack, and compare
+        run: |
+          mv store without-spack
+          bin/spack mirror add local "file://$PWD/mirror"
+          bin/spack lower generate -o gmake.json --target "$TARGET" gmake
+          bin/spack -c "config:install_tree:root:$PWD/store" install ./gmake.json
+          diff -r --exclude=.spack without-spack store
+      - name: Logs
+        if: failure()
+        run: tail -n 40 stage/*.log

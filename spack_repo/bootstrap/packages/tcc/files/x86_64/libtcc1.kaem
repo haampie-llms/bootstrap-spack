@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Compile the runtime library of tcc
+${CC} -c -D TCC_TARGET_X86_64=1 lib/libtcc1.c -o ${O}/libtcc1.o
+${CC} -c lib/alloca86_64.S -o ${O}/alloca86_64.o
+${CC} -ar cr ${LIBDIR}/tcc/libtcc1.a ${O}/libtcc1.o ${O}/alloca86_64.o

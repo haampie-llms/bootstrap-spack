@@ -28,8 +28,8 @@ class Python(ConfigurePackage):
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         super().setup_build_environment(env)
-        # Determines the order of sets in .pyc files
-        env.set("PYTHONHASHSEED", "0")
+        # Set by Spack for some dependencies, and ends up in installed files
+        env.unset("PKG_CONFIG_PATH")
         # Do not look for libraries in /usr
         env.set("_PYTHON_HOST_PLATFORM", f"linux-{self.spec.target.family}")
 
@@ -56,11 +56,6 @@ class Python(ConfigurePackage):
             "--disable-shared",
         ]
 
-    @run_after("configure")
-    def respect_hash_seed(self) -> None:
-        python = "PYTHON_FOR_BUILD=./$(BUILDPYTHON)"
-        filter_file(f"{python} -E", python, "Makefile", string=True)
-
     def install(self, spec: Spec, prefix: Prefix) -> None:
         # Installed files, among which .pyc files, should not have the build directory in them
         scrub = 's=$1; shift; sed -i "s|$s|/build|g" "$@"'
@@ -70,3 +65,6 @@ class Python(ConfigurePackage):
         lib = prefix.lib.join("python3.8")
         script = f'set -e; rm -rf "$2/test"; set -- "$1" "$2"/config-3.8*/Makefile; {scrub}'
         Executable(self.sh)("-c", script, "sh", self.stage.path, lib)
+        # Not reproducible, since it depends on reference counts
+        script = 'find "$1" -name __pycache__ -prune -exec rm -rf {} +'
+        Executable(self.sh)("-c", script, "sh", lib)
