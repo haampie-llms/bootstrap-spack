@@ -9,7 +9,7 @@ class Tcc(EarlyPackage):
     """TinyCC 0.9.27 and musl 1.1.24 in a single prefix. See files/build.kaem for the steps."""
 
     homepage = "https://bellard.org/tcc/"
-    url = "https://download.savannah.gnu.org/releases/tinycc/tcc-0.9.27.tar.bz2"
+    url = "https://download-mirror.savannah.gnu.org/releases/tinycc/tcc-0.9.27.tar.bz2"
 
     license("LGPL-2.1-or-later AND MIT")
 

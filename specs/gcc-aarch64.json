@@ -1603,7 +1603,7 @@
     "sources": [
      {
       "sha256": "de23af78fca90ce32dff2dd45b3432b2334740bb9bb7b05bf60fdbfc396ceb9c",
-      "url": "https://download.savannah.gnu.org/releases/tinycc/tcc-0.9.27.tar.bz2"
+      "url": "https://download-mirror.savannah.gnu.org/releases/tinycc/tcc-0.9.27.tar.bz2"
      },
      {
       "sha256": "6b8cbd0a5fed0636d4f0f763a603247bc1935e206e1cc5bda6a2818bab6e819f",

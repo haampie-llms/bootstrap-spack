@@ -60,6 +60,14 @@ jobs:
           git -C ~/spack checkout "$SPACK_COMMIT"
           # Downloads clingo, for which Spack needs its default configuration
           ~/spack/bin/spack spec zlib-ng
+      # Servers can be down. The build verifies all sources, also those from the cache.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: mirror
+          key: sources-ci-${{ matrix.target }}-${{ hashFiles('specs/gcc-*.json') }}
+          restore-keys: |
+            sources-ci-${{ matrix.target }}-
+            sources-ci-
       - name: Download sources
         run: ~/spack/bin/spack -C config lower mirror "specs/gcc-$TARGET.json" mirror --package gmake
       - name: Create the store
