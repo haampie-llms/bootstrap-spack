@@ -12,4 +12,6 @@ class TarBoot(SeedPackage):
 
     license("GPL-2.0-or-later")
 
+    seed = "tar-1.12"
+
     version("1.12")

@@ -3,11 +3,12 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 """Evaluate the build procedure of a concrete spec into a list of instructions.
 
-The phases of a package are executed with the build related part of the package API replaced by
-functions that record an operation instead of performing it. Branches on the spec are evaluated by
-Python and leave no trace. Things that are unknown before the build (prefixes, the source
-directory, the number of jobs, search results) are variables. A recipe that depends on the state
-of the file system or on the output of a command raises :class:`Unsupported`.
+Recipes are loaded a second time, with an implementation of ``spack.package`` that has the same
+directives and types, but functions that record an instruction instead of performing it. It is
+deliberately small: recipes that use anything else, or import other modules, are rejected.
+
+Branches on the spec are evaluated by Python and leave no trace. Things that are unknown before the
+build (prefixes, the source directory, the number of jobs) are variables.
 
 ``runtime/bootstrap-spack.c`` executes the result.
 """
@@ -15,25 +16,26 @@ of the file system or on the output of a command raises :class:`Unsupported`.
 import base64
 import builtins
 import contextlib
+import functools
 import hashlib
+import importlib.util
 import os
-import pathlib
 import re
-import stat
-import subprocess
 import sys
 import tempfile
-from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple
+import types
+from typing import Any, Callable, Dict, Iterator, List, NamedTuple, Optional
 
 import spack.build_environment
 import spack.builder
 import spack.multimethod
+import spack.package
 import spack.package_base
 import spack.patch
+import spack.repo
 import spack.spec
 import spack.util.environment as environment
-import spack.util.executable
-import spack.util.filesystem as fs
+import spack.util.prefix
 
 if sys.version_info >= (3, 11):
     from re import _constants as sre_constants  # type: ignore[attr-defined]
@@ -42,16 +44,10 @@ else:
     import sre_constants
     import sre_parse
 
-# The originals, because Tracer.activate replaces them
-_open = open
-_stat = os.stat
 
-
-def _isfile(path: str) -> bool:
-    try:
-        return stat.S_ISREG(_stat(path).st_mode)
-    except OSError:
-        return False
+def _text(value: Any) -> str:
+    """Exactly a string, with the names of variables."""
+    return str.__str__(value) if isinstance(value, str) else str(value)
 
 
 #: Variables are embedded in strings as an absolute path, so that os.path functions work on them.
@@ -75,7 +71,7 @@ def _escape(text: str) -> str:
 
 
 def quote(value: Any) -> str:
-    parts = _VARIABLE.split(str(value))
+    parts = _VARIABLE.split(_text(value))
     # Even entries are literal text, odd ones variable names
     if any("@spack-ir@" in text for text in parts[::2]):
         raise Unsupported("path computation above a variable directory")
@@ -172,98 +168,66 @@ def posix_regex(pattern: str) -> str:
     return convert(parsed.data)
 
 
-class SymbolicLibraries:
-    """Result of a library search that happens during the build."""
+class SymbolicPath(spack.util.prefix.Prefix):
+    """A path that is unknown until the build. Recipes can only extend it, or embed it in another
+    string: whatever inspects it would silently see the name of the variable."""
+
+    def __getattr__(self, name: str) -> "SymbolicPath":
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return SymbolicPath(os.path.join(self, name))
+
+    def join(self, string: str) -> "SymbolicPath":  # type: ignore[override]
+        return SymbolicPath(os.path.join(self, string))
+
+    # os.path.join uses these two
+    def startswith(self, prefix, *args) -> bool:
+        return True if prefix == os.sep else self._inspect()
+
+    def endswith(self, suffix, *args) -> bool:
+        return False if suffix == os.sep else self._inspect()
+
+    def _inspect(self, *args, **kwargs):
+        raise Unsupported("the value of a path is unknown until the build")
+
+    __contains__ = __getitem__ = __iter__ = _inspect  # type: ignore[assignment]
+    __lt__ = __le__ = __gt__ = __ge__ = _inspect  # type: ignore[assignment]
+    split = rsplit = splitlines = partition = rpartition = _inspect  # type: ignore[assignment]
+    replace = strip = lstrip = rstrip = _inspect  # type: ignore[assignment]
+    find = rfind = index = rindex = count = _inspect  # type: ignore[assignment]
+
+
+class _Executable:
+    """Records commands. Does not have an output, since there is none yet."""
 
     def __init__(self, tracer: "Tracer", name: str) -> None:
         self._tracer = tracer
         self._name = name
 
-    @property
-    def directories(self) -> "SymbolicLibraries.Directories":
-        return SymbolicLibraries.Directories(self._tracer, self._name)
-
-    def __getattr__(self, name: str):
-        raise Unsupported(f"LibraryList.{name}")
-
-    def _state(self, *args):
-        raise Unsupported("control flow depends on a library search")
-
-    __bool__ = __len__ = __iter__ = __getitem__ = __add__ = __radd__ = _state
-
-    def __str__(self) -> str:
-        raise Unsupported("str(LibraryList)")
-
-    class Directories:
-        def __init__(self, tracer: "Tracer", name: str) -> None:
-            self._tracer = tracer
-            self._name = name
-
-        def __getitem__(self, index) -> str:
-            if index != 0:
-                raise Unsupported("LibraryList.directories, other than the first")
-            name = self._tracer.new_variable()
-            self._tracer.emit("dirname", name, variable(self._name))
-            return variable(name)
-
-        def _state(self, *args):
-            raise Unsupported("control flow depends on a library search")
-
-        __bool__ = __len__ = __iter__ = _state
+    def __call__(self, *args: Any, **kwargs: Any) -> None:
+        if kwargs:
+            raise Unsupported(f"Executable argument: {', '.join(sorted(kwargs))}")
+        self._tracer.emit("run", self._name, *args)
 
 
-class _TracedFile:
-    """File opened for writing."""
+class _MakeExecutable(_Executable):
+    def __init__(self, tracer: "Tracer", name: str, *, jobs: int) -> None:
+        super().__init__(tracer, name)
+        self._jobs = jobs
 
-    def __init__(self, tracer: "Tracer", path: str, op: str) -> None:
-        self.tracer, self.path, self.op = tracer, path, op
-        self.content: List[str] = []
-        self.closed = False
-
-    def write(self, text: str) -> int:
-        if not isinstance(text, str):
-            raise Unsupported("writing bytes")
-        self.content.append(text)
-        return len(text)
-
-    def writelines(self, lines) -> None:
-        for line in lines:
-            self.write(line)
-
-    def close(self) -> None:
-        if not self.closed:
-            self.closed = True
-            self.tracer.emit(self.op, self.path, "".join(self.content))
-
-    def __enter__(self) -> "_TracedFile":
-        return self
-
-    def __exit__(self, exc_type, exc, tb) -> None:
-        if exc_type is None:
-            self.close()
-
-    def __getattr__(self, name: str):
-        raise Unsupported(f"file.{name}")
-
-
-#: Modules between a recipe and the operating system
-_HELPERS = ("os", "posixpath", "genericpath", "glob", "shutil", "pathlib", "contextlib")
+    def __call__(self, *args: Any, parallel: bool = True, **kwargs: Any) -> None:
+        parallel = parallel and self._jobs != 1
+        super().__call__(f"-j{variable('jobs')}" if parallel else "-j1", *args, **kwargs)
 
 
 class Tracer:
-    def __init__(self, platform: str, package_dir: Optional[str] = None) -> None:
-        self.platform = platform
+    def __init__(self, package_dir: Optional[str] = None) -> None:
         self.package_dir = package_dir
         #: Files of the package that the instructions refer to, by sha256
         self.files: Dict[str, str] = {}
         self.lines: List[str] = []
         self.location = ""
         self.cwd = variable("src")
-        self.count = 0
-
-    def new_variable(self) -> str:
-        self.count += 1
-        return f"v{self.count}"
 
     def emit(self, op: str, *args: Any) -> None:
         location = self._location()
@@ -274,15 +238,15 @@ class Tracer:
 
     def _package_file(self, arg: Any) -> Any:
         """Refer to files that are distributed with the recipe by their content."""
-        if not self.package_dir or self.package_dir not in str(arg):
+        if not self.package_dir or self.package_dir not in _text(arg):
             return arg
-        path = str(arg)
-        if not path.startswith(self.package_dir + os.sep) or not _isfile(path):
+        path = _text(arg)
+        if not path.startswith(self.package_dir + os.sep) or not os.path.isfile(path):
             raise Unsupported(f"not a file of the package: {path}")
         return variable(f"file:{self.add_file(path)}")
 
     def add_file(self, path: str) -> str:
-        with _open(path, "rb") as f:
+        with open(path, "rb") as f:
             sha256 = hashlib.sha256(f.read()).hexdigest()
         self.files[sha256] = path
         return sha256
@@ -298,38 +262,6 @@ class Tracer:
             frame = frame.f_back  # type: ignore[assignment]
         return "spack"
 
-    def _is_traced(self, path: Any) -> bool:
-        """Whether an OS call is on behalf of the recipe, instead of Spack itself."""
-        if isinstance(path, int):
-            return False
-        path = os.fspath(path)
-        if isinstance(path, bytes):
-            path = os.fsdecode(path)
-        if _MARK in path or not os.path.isabs(path):
-            return True
-        frame = sys._getframe(2)
-        while frame is not None:
-            name = frame.f_globals.get("__name__", "")
-            if name not in _HELPERS and name not in (__name__, fs.__name__):
-                return name.startswith("spack_repo.")
-            frame = frame.f_back  # type: ignore[assignment]
-        return False
-
-    # Replacements for the package API
-
-    def run(self, exe, *args, **kwargs) -> None:
-        kwargs.pop("ignore_quotes", None)
-        given = sorted(k for k, v in kwargs.items() if v is not None)
-        if given:
-            raise Unsupported(f"Executable argument: {', '.join(given)}")
-        if exe._default_env or len(exe._default_envmod):
-            raise Unsupported("Executable with its own environment")
-        self.emit("run", *exe.exe, *args)
-
-    def make(self, exe, *args, parallel: bool = True, **kwargs) -> None:
-        parallel = parallel and exe.jobs != 1
-        self.run(exe, f"-j{variable('jobs')}" if parallel else "-j1", *args, **kwargs)
-
     @contextlib.contextmanager
     def working_dir(self, dirname, *, create: bool = False):
         previous = self.cwd
@@ -340,7 +272,7 @@ class Tracer:
         self.chdir(previous)
 
     def chdir(self, path) -> None:
-        path = os.path.normpath(os.path.join(self.cwd, str(path)))
+        path = os.path.normpath(os.path.join(self.cwd, _text(path)))
         if path != self.cwd:
             self.emit("cwd", path)
             self.cwd = path
@@ -350,31 +282,23 @@ class Tracer:
             raise Unsupported("mkdirp with permissions")
         self.emit("mkdirp", *paths)
 
-    def install_tree(self, src, dest, symlinks: bool = True, ignore=None) -> None:
-        if not symlinks or ignore or re.search(r"[*?\[]", str(src)):
-            raise Unsupported("install_tree with a glob, ignore= or symlinks=")
+    def install_tree(self, src, dest) -> None:
+        if re.search(r"[*?\[]", _text(src)):
+            raise Unsupported("install_tree with a glob")
         self.emit("install-tree", src, dest)
 
-    def filter_file(
-        self,
-        regex,
-        repl,
-        *filenames,
-        string: bool = False,
-        backup: bool = False,
-        ignore_absent: bool = False,
-        start_at=None,
-        stop_at=None,
-        encoding=None,
-    ) -> None:
+    def install(self, src, dest) -> None:
+        if re.search(r"[*?\[]", _text(src)):
+            raise Unsupported("install with a glob")
+        self.emit("install", src, dest)
+
+    def filter_file(self, regex: str, repl: str, *filenames: str, string: bool = False) -> None:
         if callable(repl):
             raise Unsupported("filter_file with a function")
-        if backup or ignore_absent or start_at or stop_at:
-            raise Unsupported("filter_file: backup, ignore_absent, start_at or stop_at")
         if not filenames:
             return
         # What filter_file does to backslashes, such that only \1 .. \9 and \\ are special
-        parts = re.split(r"(\\[1-9])", repl.replace(r"\\", "\\"))
+        parts = re.split(r"(\\[1-9])", _text(repl).replace(r"\\", "\\"))
         repl = "".join(p if i % 2 else p.replace("\\", r"\\") for i, p in enumerate(parts))
         if string:
             if not regex or "\n" in regex:
@@ -383,149 +307,124 @@ class Tracer:
         else:
             self.emit("filter", posix_regex(regex), repl, *filenames)
 
-    def find_libraries(
-        self, libraries, root, shared=True, recursive=False, runtime=True, max_depth=None
-    ) -> SymbolicLibraries:
-        if not recursive or max_depth is not None or self.platform == "windows":
-            raise Unsupported("find_libraries: only recursive searches on Unix")
-        names = [libraries] if isinstance(libraries, str) else libraries
-        suffixes = ["a"] if not shared else ["so"]
-        if shared and self.platform == "darwin":
-            suffixes.append("dylib")
-        result = self.new_variable()
-        self.emit("find-libs", result, root, *(f"{n}.{s}" for n in names for s in suffixes))
-        return SymbolicLibraries(self, result)
+    def package_api(self) -> types.ModuleType:
+        """The ``spack.package`` that recipes import."""
+        module = types.ModuleType("spack.package")
+        for name in _DECLARATIVE:
+            setattr(module, name, getattr(spack.package, name))
+        recorded = {
+            "Executable": functools.partial(_Executable, self),
+            "MakeExecutable": functools.partial(_MakeExecutable, self),
+            "filter_file": self.filter_file,
+            "force_remove": lambda *paths: self.emit("remove-f", *paths),
+            "install": self.install,
+            "install_tree": self.install_tree,
+            "mkdirp": lambda *paths: self.emit("mkdirp", *paths),
+            "symlink": lambda src, dest: self.emit("symlink", src, dest),
+            "working_dir": self.working_dir,
+        }
+        for name, function in recorded.items():
+            setattr(module, name, function)
+        setattr(module, "__all__", [*_DECLARATIVE, *recorded])
+        return module
 
-    def which(self, *args, path=None, required: bool = False):
-        if not required or path is not None or len(args) != 1:
-            raise Unsupported("which: only which(name, required=True)")
-        return spack.util.executable.Executable(args[0])
 
-    def _record(self, op: str) -> Callable:
-        def record(*args) -> None:
-            if args:
-                self.emit(op, *args)
+#: What recipes can use of spack.package, other than what is recorded
+_DECLARATIVE = (
+    "EnvironmentModifications",
+    "InstallError",
+    "Package",
+    "Prefix",
+    "Spec",
+    "conflicts",
+    "depends_on",
+    "join_path",
+    "license",
+    "patch",
+    "resource",
+    "run_after",
+    "run_before",
+    "variant",
+    "version",
+    "when",
+)
 
-        return record
+#: Give access to the host, or have a different result every time
+_NO_BUILTINS = ("breakpoint", "compile", "eval", "exec", "hash", "id", "input", "open", "print")
 
-    # Replacements for operating system functions
 
-    def _os_record(self, op: str, original: Callable) -> Callable:
-        def record(*args, **kwargs):
-            if not self._is_traced(args[-1]):
-                return original(*args, **kwargs)
-            if kwargs:
-                raise Unsupported(f"os.{original.__name__} with {', '.join(kwargs)}")
-            self.emit(op, *args)
+class Recipes:
+    """Loads recipes that see the given ``spack.package``, and nothing else."""
 
-        return record
+    def __init__(self, package_api: types.ModuleType) -> None:
+        self.package_api = package_api
+        self.modules: Dict[str, types.ModuleType] = {}
+        self.builtins = dict(vars(builtins))
+        for name in _NO_BUILTINS:
+            self.builtins[name] = self._rejected(name)
+        self.builtins["__import__"] = self._import
 
-    def _os_query(self, name: str, original: Callable) -> Callable:
-        def query(*args, **kwargs):
-            if self._is_traced(args[0] if args else "."):
-                raise Unsupported(f"{name}: depends on the file system during the build")
-            return original(*args, **kwargs)
+    def _rejected(self, name: str) -> Callable:
+        def rejected(*args, **kwargs):
+            raise Unsupported(f"{name}() in a recipe")
 
-        return query
+        return rejected
 
-    def _open(self, original: Callable) -> Callable:
-        def traced_open(file, mode="r", *args, **kwargs):
-            if not self._is_traced(file):
-                return original(file, mode, *args, **kwargs)
-            if mode not in ("w", "a"):
-                raise Unsupported(f"open: mode {mode}")
-            return _TracedFile(self, file, {"w": "write", "a": "append"}[mode])
+    def _import(self, name, globals=None, locals=None, fromlist=(), level=0):
+        if level == 0 and fromlist:
+            if name == "spack.package":
+                return self.package_api
+            if name.startswith("spack_repo."):
+                return self.load(name)
+        raise Unsupported(f"import of {name}: recipes can only import spack.package")
 
-        return traced_open
+    def load(self, name: str) -> types.ModuleType:
+        if name in self.modules:
+            return self.modules[name]
+        found = importlib.util.find_spec(name)
+        if found is None or found.origin is None:
+            raise Unsupported(f"no module {name}")
+        module = types.ModuleType(name)
+        module.__file__ = found.origin
+        setattr(module, "__builtins__", self.builtins)
+        self.modules[name] = module
+        # Spack looks up the module of a package class
+        previous = sys.modules.get(name)
+        sys.modules[name] = module
+        with open(found.origin, encoding="utf-8") as f:
+            code = compile(f.read(), found.origin, "exec")
+        try:
+            exec(code, vars(module))
+        finally:
+            if previous is not None:
+                sys.modules[name] = previous
+            else:
+                del sys.modules[name]
+        return module
 
     @contextlib.contextmanager
-    def activate(self):
-        """Replace the package API, wherever it has been star-imported already."""
-        replacements: List[Tuple[Any, Callable]] = [
-            (fs.working_dir, self.working_dir),
-            (fs.mkdirp, self.mkdirp),
-            (fs.install, lambda src, dest: self.emit("install", src, dest)),
-            (fs.install_tree, self.install_tree),
-            (fs.filter_file, self.filter_file),
-            (fs.force_remove, self._record("remove-f")),
-            (fs.touch, self._record("touch")),
-            (fs.set_executable, self._record("set-executable")),
-            (fs.find_libraries, self.find_libraries),
-            (spack.util.executable.which, self.which),
-        ]
-        by_id = {id(original): new for original, new in replacements}
-        os_functions: Dict[str, Callable] = {}
-        undo: List[Tuple[Any, str, Any]] = []
-
-        def patch(owner: Any, name: str, value: Any) -> None:
-            undo.append((owner, name, getattr(owner, name)))
-            setattr(owner, name, value)
-
-        executable = spack.util.executable.Executable
+    def activate(self) -> Iterator[None]:
+        """Replace the modules that Spack imported."""
+        previous = {name: sys.modules.get(name) for name in self.modules}
+        sys.modules.update(self.modules)
         try:
-            for name, op in (
-                ("mkdir", "mkdirp"),
-                ("makedirs", "mkdirp"),
-                ("symlink", "symlink"),
-                ("rename", "rename"),
-                ("remove", "remove"),
-                ("unlink", "remove"),
-            ):
-                os_functions[name] = self._os_record(op, getattr(os, name))
-            for name in ("stat", "lstat", "listdir", "scandir", "readlink", "chmod", "access"):
-                os_functions[name] = self._os_query(f"os.{name}", getattr(os, name))
-            # Recipes may hold a reference to the original, like symlink from spack.package
-            by_id.update((id(getattr(os, name)), new) for name, new in os_functions.items())
-            for name, module in list(sys.modules.items()):
-                if name == fs.__name__ or name.startswith("spack_repo."):
-                    for key, value in list(vars(module).items()):
-                        if id(value) in by_id:
-                            patch(module, key, by_id[id(value)])
-            # Python 3.9 and older: pathlib has references to os functions too
-            accessor = getattr(pathlib, "_NormalAccessor", None)
-            for key, value in list(vars(accessor).items()) if accessor else ():
-                if id(value) in by_id:
-                    patch(accessor, key, staticmethod(by_id[id(value)]))
-            patch(executable, "__call__", lambda exe, *a, **kw: self.run(exe, *a, **kw))
-            patch(
-                spack.build_environment.MakeExecutable,
-                "__call__",
-                lambda exe, *a, **kw: self.make(exe, *a, **kw),
-            )
-
-            def no_popen(*args, **kwargs):
-                raise Unsupported("subprocess")
-
-            patch(subprocess, "Popen", no_popen)
-            for name, new in os_functions.items():
-                patch(os, name, new)
-            patch(os, "getcwd", lambda: self.cwd)
-            patch(os, "chdir", self.chdir)
-            patch(builtins, "open", self._open(builtins.open))
             yield
         finally:
-            for owner, name, value in reversed(undo):
-                setattr(owner, name, value)
+            for name, module in previous.items():
+                if module is not None:
+                    sys.modules[name] = module
+                else:
+                    del sys.modules[name]
 
 
 class _Stage:
     """Stands in for a stage that does not exist yet."""
 
-    path = variable("stage")
-    source_path = variable("src")
+    path = SymbolicPath(variable("stage"))
+    source_path = SymbolicPath(variable("src"))
 
     def __getattr__(self, name: str):
         raise Unsupported(f"stage.{name}")
-
-
-class _Sys:
-    """The sys module as seen by a recipe, with the platform of the spec instead of the host."""
-
-    def __init__(self, platform: str) -> None:
-        self.platform = {"windows": "win32"}.get(platform, platform)
-
-    def __getattr__(self, name: str):
-        return getattr(sys, name)
 
 
 class _SetupContext(spack.build_environment.SetupContext):
@@ -586,36 +485,44 @@ def lower(spec: spack.spec.Spec) -> Instructions:
         raise ValueError("can only lower concrete specs")
     spec = spec.copy()
 
-    spec.set_prefix(variable("prefix"))
     nodes = list(spec.traverse(root=False))
     if len({node.name for node in nodes}) != len(nodes):
         raise Unsupported("multiple dependencies with the same name")
+    spec._prefix = SymbolicPath(variable("prefix"))
     for node in nodes:
-        node.set_prefix(variable(f"dep:{node.name}"))
+        node._prefix = SymbolicPath(variable(f"dep:{node.name}"))
 
-    # Import all recipes before replacing the package API
-    pkg = spec.package
-    for node in nodes:
-        spack.builder.create(node.package)
-    pkg.stage = _Stage()  # type: ignore[assignment]
-    builder = spack.builder.create(pkg)
-
-    tracer = Tracer(str(spec.architecture.platform), pkg.package_dir)
+    tracer = Tracer()
     urls: Dict[str, str] = {}
-    fake_sys = _Sys(tracer.platform)
-    modules = [m for n, m in sys.modules.items() if n.startswith("spack_repo.")]
-    modules = [m for m in modules if getattr(m, "sys", None) is sys]
+    recipes = Recipes(tracer.package_api())
     try:
-        for module in modules:
-            module.sys = fake_sys  # type: ignore[attr-defined]
-        with _empty_directory(), tracer.activate():
-            _lower(tracer, pkg, builder, urls)
+        classes = []
+        for node in (spec, *nodes):
+            original = spack.repo.PATH.get_pkg_class(node.fullname)
+            classes.append(getattr(recipes.load(original.__module__), original.__name__))
+        with recipes.activate(), _empty_directory():
+            for node, cls in zip((spec, *nodes), classes):
+                node._package = cls(node)
+                if cls.setup_dependent_package is not _NO_DEPENDENT_SETUP:
+                    raise Unsupported(f"{node.name}: setup_dependent_package")
+            pkg = spec.package
+            pkg.stage = _Stage()  # type: ignore[assignment]
+            tracer.package_dir = pkg.package_dir
+            for module in recipes.modules.values():
+                # The real number is a variable; what matters is whether the build is parallel
+                setattr(module, "make_jobs", 2 if pkg.parallel else 1)
+            _lower(tracer, pkg, spack.builder.create(pkg), urls)
     except Unsupported as e:
         raise Unsupported(f"{spec.name}: {_error_location(e) or 'spack'}: {e}") from None
-    finally:
-        for module in modules:
-            module.sys = sys  # type: ignore[attr-defined]
+    except (AttributeError, NameError) as e:
+        location = _error_location(e)
+        if location is None:
+            raise
+        raise Unsupported(f"{spec.name}: {location}: {e}") from None
     return Instructions(tracer.lines, urls, tracer.files)
+
+
+_NO_DEPENDENT_SETUP = spack.package_base.PackageBase.setup_dependent_package
 
 
 def _error_location(error: BaseException) -> Optional[str]:
@@ -636,24 +543,24 @@ def _lower(
     urls: Dict[str, str],
 ) -> None:
     spec = pkg.spec
-    context = _SetupContext(spec)
-    context.set_all_package_py_globals()
+    _emit_environment(tracer, _SetupContext(spec).get_env_modifications())
 
-    module = spack.build_environment.ModuleChangePropagator(pkg)
-    # The real number is a variable; what matters here is whether the build is parallel
-    module.make_jobs = 2 if pkg.parallel else 1
-    module.dso_suffix = {"darwin": "dylib", "windows": "dll"}.get(tracer.platform, "so")
-    module.propagate_changes_to_mro()
-
-    _emit_environment(tracer, context.get_env_modifications())
-
-    if pkg.resources and any(spec.satisfies(when) for when in pkg.resources):
-        raise Unsupported("resource")
     version = pkg.versions[spec.version]
-    if "sha256" not in version:
+    if not pkg.has_code:
+        tracer.emit("mkdirp", variable("src"))
+    elif "sha256" in version:
+        urls[version["sha256"]] = pkg.url_for_version(spec.version)
+        tracer.emit("unpack", version["sha256"], variable("src"))
+    else:
         raise Unsupported(f"no sha256 for version {spec.version}")
-    urls[version["sha256"]] = pkg.url_for_version(spec.version)
-    tracer.emit("unpack", version["sha256"], variable("src"))
+    for resource in _resources(pkg):
+        sha256 = getattr(resource.fetcher, "digest", None)
+        if not sha256 or len(sha256) != 64 or not isinstance(resource.placement, str):
+            raise Unsupported("resource without sha256 or placement")
+        if resource.destination:
+            raise Unsupported("resource with a destination")
+        urls[sha256] = resource.fetcher.url
+        tracer.emit("unpack", sha256, os.path.join(variable("src"), resource.placement))
     tracer.lines.append(f"cwd {quote(tracer.cwd)}")
 
     for patch in spec.patches:
@@ -684,6 +591,15 @@ def _lower(
             for fn in phase.run_after
         ]
         phase.execute()
+
+
+def _resources(pkg: spack.package_base.PackageBase) -> List[Any]:
+    return [
+        resource
+        for when, resources in pkg.resources.items()
+        if pkg.spec.satisfies(when)
+        for resource in resources
+    ]
 
 
 def instructions_hash(lines: List[str]) -> str:

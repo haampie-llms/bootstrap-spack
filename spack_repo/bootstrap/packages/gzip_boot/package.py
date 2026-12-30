@@ -12,4 +12,6 @@ class GzipBoot(SeedPackage):
 
     license("GPL-2.0-or-later")
 
+    seed = "gzip-1.2.4"
+
     version("1.2.4")

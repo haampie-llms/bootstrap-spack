@@ -26,8 +26,11 @@ def setup_parser(subparser):
     mirror = sp.add_parser("mirror", help="download the sources that a spec.json file needs")
     mirror.add_argument("file")
     mirror.add_argument("directory")
-    seeds = sp.add_parser("register-seeds", help="add the seeds in the store to the database")
+    seeds = sp.add_parser("seeds", help="prepare a checkout of shpack to build the seeds")
     seeds.add_argument("file")
+    seeds.add_argument("shpack", help="checkout of shpack, in which files are modified")
+    register = sp.add_parser("register-seeds", help="add the seeds in the store to the database")
+    register.add_argument("file")
 
 
 def lower(parser, args):
@@ -44,9 +47,14 @@ def lower(parser, args):
         with open(args.file, encoding="utf-8") as f:
             data = json.load(f)
         specfile.mirror(data, spack.repo.PATH.get_repo("bootstrap").root, args.directory)
+    elif args.lower_command == "seeds":
+        spec = spack.spec.Spec.from_specfile(args.file)
+        tree = os.path.abspath(args.shpack)
+        distfiles = os.path.join(tree, "distfiles")
+        specfile.write_seed_scripts(spec, tree, spack.store.STORE.root, distfiles)
     elif args.lower_command == "register-seeds":
         for node in spack.spec.Spec.from_specfile(args.file).traverse(order="post"):
-            if getattr(node.package, "seed", False):
+            if getattr(node.package, "seed", None):
                 if not os.path.isdir(node.prefix):
                     raise SystemExit(f"error: {node.prefix} does not exist")
                 spack.store.STORE.layout.create_install_directory(node)

@@ -170,8 +170,8 @@ def test_modified_source(example: Example, runtime: str):
 def test_specs_are_up_to_date(target: str, tmp_path: pathlib.Path):
     out = tmp_path / "spec.json"
     env = dict(os.environ, SPACK=os.path.join(SPACK_ROOT, "bin", "spack"))
-    args = ["lower", "generate", "-o", str(out), "--target", target, "gcc-boot0"]
+    args = ["lower", "generate", "-o", str(out), "--target", target, "gcc"]
     subprocess.check_call([os.path.join(ROOT, "bin", "spack"), *args], env=env)
-    committed = os.path.join(ROOT, "specs", f"gcc-boot0-{target}.json")
+    committed = os.path.join(ROOT, "specs", f"gcc-{target}.json")
     with open(committed, encoding="utf-8") as f:
         assert out.read_text(encoding="utf-8") == f.read()

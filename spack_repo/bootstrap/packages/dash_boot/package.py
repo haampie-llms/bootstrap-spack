@@ -12,4 +12,6 @@ class DashBoot(SeedPackage):
 
     license("BSD-3-Clause")
 
+    seed = "dash-0.5.12"
+
     version("0.5.12")

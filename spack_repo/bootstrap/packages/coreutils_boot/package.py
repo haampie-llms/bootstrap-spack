@@ -12,4 +12,6 @@ class CoreutilsBoot(SeedPackage):
 
     license("GPL-2.0-or-later")
 
+    seed = "coreutils-5.0"
+
     version("5.0")

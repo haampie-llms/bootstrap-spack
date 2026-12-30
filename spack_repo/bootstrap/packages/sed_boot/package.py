@@ -12,4 +12,6 @@ class SedBoot(SeedPackage):
 
     license("GPL-2.0-or-later")
 
+    seed = "sed-4.0.9"
+
     version("4.0.9")

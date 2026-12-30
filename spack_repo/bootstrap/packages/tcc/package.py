@@ -12,4 +12,6 @@ class Tcc(SeedPackage):
 
     license("LGPL-2.1-or-later AND MIT")
 
+    seed = "tcc-0.9.27"
+
     version("0.9.27")

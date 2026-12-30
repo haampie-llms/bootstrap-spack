@@ -8,7 +8,7 @@
  *
  * install builds all nodes of the spec, dependencies first, in the prefixes and stage directories
  * that Spack uses. Hashes of nodes, instructions and sources are verified. The mirror is a Spack
- * source mirror. Seeds must exist in STORE/NAME-VERSION.
+ * source mirror. Seeds must be installed already.
  *
  * replay executes the instructions in FILE.
  *
@@ -975,11 +975,9 @@ static Node *load(const char *path, Options *opt)
         node->instructions = json_get(j, "instructions");
         if (!node->seed && !node->instructions) die("%s has no instructions", node->name);
         if (strchr(node->name, '/') || strchr(node->version, '/')) die("invalid name or version");
-        node->prefix = node->seed
-            ? concat(opt->store, "/", node->name, "-", node->version, NULL)
-            : concat(opt->store, "/", json_string(json_get(arch, "platform")), "-",
-                     json_string(json_get(arch, "target")), "/", node->name, "-", node->version,
-                     "-", node->hash, NULL);
+        node->prefix = concat(opt->store, "/", json_string(json_get(arch, "platform")), "-",
+                              json_string(json_get(arch, "target")), "/", node->name, "-",
+                              node->version, "-", node->hash, NULL);
         verify(node);
         *tail = node;
         tail = &node->next;
@@ -1008,15 +1006,33 @@ static void closure(Node *node, int mark, Node ***out, size_t *n)
     (*out)[(*n)++] = node;
 }
 
+/* What Spack needs to recognize the installation. The order is root first. */
+static void write_metadata(Node *node, Node **nodes, size_t n, const Options *opt)
+{
+    char *metadata = join(node->prefix, ".spack"), *tmp;
+    Buf spec = {0};
+    size_t i;
+    puts_buf(&spec, "{\"spec\":{\"_meta\":");
+    json_write(&spec, opt->meta, 0, 0);
+    puts_buf(&spec, ",\"nodes\":[");
+    for (i = n; i-- > 0;) {
+        json_write(&spec, nodes[i]->json, 1, 0);
+        if (i) puts_buf(&spec, ",");
+    }
+    puts_buf(&spec, "]}}");
+    mkdirp(metadata);
+    tmp = join(metadata, "spec.json.tmp");
+    write_file(tmp, "wb", spec.s, spec.n);
+    if (rename(tmp, join(metadata, "spec.json"))) die("rename %s: %s", tmp, strerror(errno));
+}
+
 static void build(Node *node, Node **nodes, size_t n, const Options *opt)
 {
     extern char **environ;
     static char *empty[] = {NULL};
     char *stage = concat(opt->stage, "/spack-stage-", node->name, "-", node->version, "-",
                          node->hash, NULL);
-    char *metadata = join(node->prefix, ".spack"), *tmp;
     Json *line;
-    Buf spec = {0};
     size_t i;
 
     remove_tree(stage);
@@ -1031,19 +1047,7 @@ static void build(Node *node, Node **nodes, size_t n, const Options *opt)
     for (i = 0; i + 1 < n; i++) set_var(concat("dep:", nodes[i]->name, NULL), nodes[i]->prefix);
     for (line = node->instructions->child; line; line = line->next) execute(json_string(line));
 
-    /* What Spack needs to recognize the installation. The order is root first. */
-    puts_buf(&spec, "{\"spec\":{\"_meta\":");
-    json_write(&spec, opt->meta, 0, 0);
-    puts_buf(&spec, ",\"nodes\":[");
-    for (i = n; i-- > 0;) {
-        json_write(&spec, nodes[i]->json, 1, 0);
-        if (i) puts_buf(&spec, ",");
-    }
-    puts_buf(&spec, "]}}");
-    mkdirp(metadata);
-    tmp = join(metadata, "spec.json.tmp");
-    write_file(tmp, "wb", spec.s, spec.n);
-    if (rename(tmp, join(metadata, "spec.json"))) die("rename %s: %s", tmp, strerror(errno));
+    write_metadata(node, nodes, n, opt);
     if (chdir("/")) die("chdir: %s", strerror(errno));
     remove_tree(stage);
 }
@@ -1060,6 +1064,7 @@ static void install_spec(const char *path, Options *opt)
         pid_t pid;
         if (node->seed) {
             if (!is_dir(node->prefix)) die("seed %s does not exist", node->prefix);
+            if (access(spec, F_OK)) write_metadata(node, &node, 1, opt);
             continue;
         }
         if (!access(spec, F_OK)) {

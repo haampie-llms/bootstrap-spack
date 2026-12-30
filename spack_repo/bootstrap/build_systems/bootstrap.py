@@ -4,10 +4,8 @@
 These are regular Spack packages, but nothing comes from the host: the seeds and the declared
 dependencies are the only things in PATH, and the build shell is the seed's.
 
-Phases must not depend on the state of the file system, since they are also evaluated ahead of
-time, into the instructions of a spec.json file."""
-
-import os
+Phases are also evaluated ahead of time, into the instructions of a spec.json file. For that,
+recipes can only import spack.package, and only use what `spack lower` implements of it."""
 
 from spack.package import *
 
@@ -27,9 +25,10 @@ SEEDS = (
 
 
 class SeedPackage(Package):
-    """Installed by the stage0 bootstrap, in an unhashed prefix. Never built by Spack."""
+    """Installed by the kaem scripts of shpack, before Spack can run. See `spack lower seeds`."""
 
-    seed = True
+    #: Name of the build script in shpack/bootstrap
+    seed = ""
     has_code = False
 
     def install(self, spec: Spec, prefix: Prefix) -> None:
@@ -38,33 +37,47 @@ class SeedPackage(Package):
 
 class BootstrapPackage(Package):
     phases = ("edit", "build", "install")
+    seeds = SEEDS
 
     for _seed in SEEDS:
         depends_on(_seed, type="build")
 
     @property
     def sh(self) -> str:
-        return self.spec["dash-boot"].prefix.bin.sh
+        # The names of shells end up in scripts, so the final packages use a clean one
+        final = self.spec.dependencies("dash", deptype="build")
+        return (final[0] if final else self.spec["dash-boot"]).prefix.bin.sh
 
     @property
     def debug_prefix_map(self) -> str:
         return f"-fdebug-prefix-map={self.stage.path}=."
 
+    @property
+    def file_prefix_map(self) -> str:
+        """Since GCC 8."""
+        return f"-ffile-prefix-map={self.stage.path}=."
+
     def triple(self, libc: str = "gnu") -> str:
         """The -unknown- form is the one that old versions of config.sub understand."""
         return f"{self.spec.target.family}-unknown-linux-{libc}"
+
+    @property
+    def dynamic_linker(self) -> str:
+        """File name of glibc's dynamic linker."""
+        names = {"aarch64": "ld-linux-aarch64.so.1", "x86_64": "ld-linux-x86-64.so.2"}
+        return names[str(self.spec.target.family)]
 
     def replace_bin_sh(self, *files: str) -> None:
         """Replace /bin/sh in string literals, as opposed to shebangs."""
         filter_file("/bin/sh", self.sh, *files, string=True)
 
-    def make(self, *args: str) -> None:
+    def make(self, *args: str, parallel: bool = True) -> None:
         # Parallel builds with the seed's make 3.82 are not reliable
         if "gmake" in self.spec:
             exe = MakeExecutable(self.spec["gmake"].prefix.bin.make, jobs=self.module.make_jobs)
         else:
             exe = MakeExecutable(self.spec["gmake-boot"].prefix.bin.make, jobs=1)
-        exe(f"SHELL={self.sh}", *args)
+        exe(f"SHELL={self.sh}", *args, parallel=parallel)
 
     def setup_build_environment(self, env: EnvironmentModifications) -> None:
         tools = {}
@@ -91,27 +104,46 @@ class BootstrapPackage(Package):
         if self.stage.expanded:
             return
         self.stage.create()
+        source_path = self.stage.source_path
+        if not self.has_code:
+            mkdirp(source_path)
+            return
         self.do_fetch(mirror_only)
-        archive = self.stage.archive_file
-        name = "bzip2" if archive.endswith(".bz2") else "gzip"
-        decompress = self.spec[f"{name}-boot"].prefix.bin.join(name)
-        tar = self.spec["tar-boot"].prefix.bin.tar
-        tmp = f"{self.stage.source_path}.tmp"
-        with working_dir(tmp, create=True):
-            script = 'set -e; "$1" -dc "$3" > ../src.tar; "$2" -xf ../src.tar; rm -f ../src.tar'
-            Executable(self.sh)("-c", script, "sh", decompress, tar, archive)
-        entries = os.listdir(tmp)
-        if len(entries) == 1 and os.path.isdir(join_path(tmp, entries[0])):
-            os.rename(join_path(tmp, entries[0]), self.stage.source_path)
-            os.rmdir(tmp)
+        for stage in self.stage:
+            resource = getattr(stage, "resource", None)
+            dest = join_path(source_path, resource.placement) if resource else source_path
+            self._unpack(stage.archive_file, dest)
+
+    def _unpack(self, archive: str, dest: str) -> None:
+        if archive.endswith(".xz"):
+            decompress = self.spec["xz"].prefix.bin.xz
+        elif archive.endswith(".bz2"):
+            decompress = self.spec["bzip2-boot"].prefix.bin.bzip2
         else:
-            os.rename(tmp, self.stage.source_path)
+            decompress = self.spec["gzip-boot"].prefix.bin.gzip
+        # The seed's tar does not support the pax format
+        modern = self.spec.dependencies("tar", deptype="build")
+        tar = (modern[0] if modern else self.spec["tar-boot"]).prefix.bin.tar
+        script = """\
+set -e
+"$1" -dc "$3" > "$4.tar"
+"$2" -xf "$4.tar"
+rm -f "$4.tar"
+set -- "$4" *
+if [ $# = 2 ] && [ -d "$2" ]; then mv "$2" "$1"; cd ..; rm -rf "$1.tmp"
+else cd ..; mv "$1.tmp" "$1"; fi
+"""
+        with working_dir(f"{dest}.tmp", create=True):
+            Executable(self.sh)("-c", script, "sh", decompress, tar, archive, dest)
 
     def patch(self) -> None:
         patch_shebangs = Executable(self.spec["patch-shebangs"].prefix.bin.join("patch-shebangs"))
         patch_shebangs(self.sh, self.stage.source_path)
 
     def edit(self, spec: Spec, prefix: Prefix) -> None:
+        pass
+
+    def build(self, spec: Spec, prefix: Prefix) -> None:
         pass
 
     @run_after("install")
@@ -134,7 +166,7 @@ class ReplacedMakefilePackage(BootstrapPackage):
         self.make("-f", "Makefile", f"PREFIX={prefix}")
 
     def install(self, spec: Spec, prefix: Prefix) -> None:
-        self.make("-f", "Makefile", f"PREFIX={prefix}", "install")
+        self.make("-f", "Makefile", f"PREFIX={prefix}", "install", parallel=False)
 
 
 class ConfigurePackage(BootstrapPackage):
@@ -142,8 +174,9 @@ class ConfigurePackage(BootstrapPackage):
 
     phases = ("edit", "configure", "build", "install")
 
-    #: Relative to the source directory
+    #: The source directory, or a directory in it
     build_directory = "."
+    configure_script = "configure"
     build_targets = ()
     install_targets = ("install",)
 
@@ -152,7 +185,7 @@ class ConfigurePackage(BootstrapPackage):
 
     def configure(self, spec: Spec, prefix: Prefix) -> None:
         # By relative path: gcc stores how configure was called in the compiler
-        script = join_path(os.path.relpath(".", self.build_directory), "configure")
+        script = ("./" if self.build_directory == "." else "../") + self.configure_script
         with working_dir(self.build_directory, create=self.build_directory != "."):
             Executable(self.sh)(
                 script,
@@ -169,4 +202,94 @@ class ConfigurePackage(BootstrapPackage):
 
     def install(self, spec: Spec, prefix: Prefix) -> None:
         with working_dir(self.build_directory):
-            self.make(*self.install_targets)
+            self.make(*self.install_targets, parallel=False)
+
+
+class GccPackage(ConfigurePackage):
+    """GCC with gmp, mpfr and mpc in its source tree."""
+
+    build_directory = "_build"
+    build_targets = ("MAKEINFO=true",)
+    install_targets = ("install", "MAKEINFO=true")
+
+    def edit(self, spec: Spec, prefix: Prefix) -> None:
+        # The ones of gmp, mpfr and mpc do not know musl, and may be read-only
+        for library in ("gmp", "mpfr", "mpc"):
+            for script in ("config.sub", "config.guess"):
+                force_remove(join_path(library, script))
+                install(script, join_path(library, script))
+
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        super().setup_build_environment(env)
+        # The configure script of gmp insists on a working lex, which only its demos use
+        env.set("ac_cv_prog_lex_root", "lex.yy")
+
+
+class Gcc16Package(GccPackage):
+    homepage = "https://gcc.gnu.org/"
+    url = "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
+
+    license("GPL-3.0-or-later")
+
+    version("16.2.0", sha256="e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e")
+
+    resource(
+        name="gmp",
+        url="https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.bz2",
+        sha256="ac28211a7cfb609bae2e2c8d6058d66c8fe96434f740cf6fe2e47b000d1c20cb",
+        placement="gmp",
+    )
+    resource(
+        name="mpfr",
+        url="https://ftp.gnu.org/gnu/mpfr/mpfr-4.2.2.tar.bz2",
+        sha256="9ad62c7dc910303cd384ff8f1f4767a655124980bb6d8650fe62c815a231bb7b",
+        placement="mpfr",
+    )
+    resource(
+        name="mpc",
+        url="https://ftp.gnu.org/gnu/mpc/mpc-1.3.1.tar.gz",
+        sha256="ab642492f5cf882b74aa0cb730cd410a81edcdbec895183ce930e706c1c759b8",
+        placement="mpc",
+    )
+
+
+class GlibcToolchainPackage(ConfigurePackage):
+    """Packages that are built against the final glibc, before the final compiler exists."""
+
+    depends_on("gcc-boot-wrapper", type="build")
+    depends_on("dash", type="build")
+    depends_on("gawk", type="build")
+    depends_on("gmake", type="build")
+    depends_on("grep-boot", type="build")
+    depends_on("diffutils", type="build")
+    depends_on("findutils", type="build")
+    depends_on("sed", type="build")
+    depends_on("tar", type="build")
+    depends_on("xz", type="build")
+    depends_on("glibc")
+
+    def setup_build_environment(self, env: EnvironmentModifications) -> None:
+        super().setup_build_environment(env)
+        compiler = self.spec["gcc-boot-wrapper"].prefix.bin
+        glibc = self.spec["glibc"].prefix
+        env.set("CC", compiler.gcc)
+        env.set("CXX", compiler.join("g++"))
+        env.set("CFLAGS", f"-O2 {self.file_prefix_map}")
+        env.set("CXXFLAGS", f"-O2 {self.file_prefix_map}")
+        # The compiler was built without a libc
+        env.set("C_INCLUDE_PATH", glibc.include)
+        env.set("CPLUS_INCLUDE_PATH", glibc.include)
+        env.set("LIBRARY_PATH", glibc.lib)
+
+    def add_libstdcxx(self, env: EnvironmentModifications) -> None:
+        """The compiler was also built without libstdc++."""
+        prefix = self.spec["libstdcxx-boot1"].prefix
+        env.prepend_path("CPLUS_INCLUDE_PATH", prefix.include.join(self.triple()))
+        env.prepend_path("CPLUS_INCLUDE_PATH", prefix.include)
+        env.set("LDFLAGS", f"-L{prefix.lib64} -L{prefix.lib}")
+
+    def add_library(self, env: EnvironmentModifications, name: str) -> None:
+        prefix = self.spec[name].prefix
+        env.append_path("C_INCLUDE_PATH", prefix.include)
+        env.append_path("CPLUS_INCLUDE_PATH", prefix.include)
+        env.append_path("LIBRARY_PATH", prefix.lib)

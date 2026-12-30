@@ -12,4 +12,6 @@ class Bzip2Boot(SeedPackage):
 
     license("bzip2-1.0.6")
 
+    seed = "bzip2-1.0.8"
+
     version("1.0.8")

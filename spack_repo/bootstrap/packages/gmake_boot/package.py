@@ -12,4 +12,6 @@ class GmakeBoot(SeedPackage):
 
     license("GPL-3.0-or-later")
 
+    seed = "make-3.82"
+
     version("3.82")
