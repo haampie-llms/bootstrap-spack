@@ -57,10 +57,7 @@ jobs:
       - run: tar -xf mirror.tar && rm mirror.tar
       - name: Install without Spack
         if: matrix.with == 'runtime'
-        run: |
-          sh "specs/start-$TARGET.sh" store stage mirror
-          stage/bootstrap-spack install "specs/gcc-$TARGET.json" --store store --stage stage \
-            --mirror mirror -j "$(nproc)"
+        run: tests/start.sh "$TARGET"
       - name: Install with Spack
         if: matrix.with == 'spack'
         run: |

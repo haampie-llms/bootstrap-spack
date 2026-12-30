@@ -1023,12 +1023,17 @@ static void write_metadata(Node *node, Node **nodes, size_t n, const Options *op
     if (rename(tmp, join(metadata, "spec.json"))) die("rename %s: %s", tmp, strerror(errno));
 }
 
+static char *stage_directory(const Node *node, const Options *opt)
+{
+    return concat(opt->stage, "/spack-stage-", node->name, "-", node->version, "-", node->hash,
+                  NULL);
+}
+
 static void build(Node *node, Node **nodes, size_t n, const Options *opt)
 {
     extern char **environ;
     static char *empty[] = {NULL};
-    char *stage = concat(opt->stage, "/spack-stage-", node->name, "-", node->version, "-",
-                         node->hash, NULL);
+    char *stage = stage_directory(node, opt);
     Json *line;
     size_t i;
 
@@ -1114,6 +1119,7 @@ static void register_package(const char *path, const char *name, Options *opt)
         n_deps = 0;
         closure(order[i], ++mark, &deps, &n_deps);
         write_metadata(order[i], deps, n_deps, opt);
+        remove_tree(stage_directory(order[i], opt));
     }
 }
 
@@ -1161,13 +1167,15 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--package")) package = argv[i + 1];
         else break;
     }
-    if (argc >= 3 && i == argc && !strcmp(argv[1], "register") && opt.store && package) {
+    if (argc >= 3 && i == argc && !strcmp(argv[1], "register") && opt.store && opt.stage
+        && package) {
         register_package(argv[2], package, &opt);
         return 0;
     }
     if (argc < 3 || i != argc || strcmp(argv[1], "install") || !opt.store || !opt.stage || !mirror) {
         fprintf(stderr, "usage: bootstrap-spack install FILE --store DIR --stage DIR --mirror DIR"
-                        " [-j N] [--package NAME]\n       bootstrap-spack register FILE --store DIR --package NAME"
+                        " [-j N] [--package NAME]\n       bootstrap-spack register FILE --store DIR --stage DIR"
+                        " --package NAME"
                         "\n       bootstrap-spack replay FILE [NAME=VALUE...]\n");
         return 2;
     }

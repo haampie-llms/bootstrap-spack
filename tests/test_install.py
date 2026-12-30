@@ -192,8 +192,13 @@ def test_register(example: Example, runtime: str):
     example.prefix(1).mkdir(parents=True)
     (example.prefix(1) / "marker").write_text("x")
     example.write_spec()
+    prefix, stage = example.prefix(1), example.root / "stage"
+    (stage / f"spack-stage-{prefix.name}" / "spack-src").mkdir(parents=True)
+    (stage / "other").mkdir()
     args = [str(example.root / "spec.json"), "--store", str(example.root / "store")]
+    args += ["--stage", str(stage)]
     subprocess.check_call([runtime, "register", *args, "--package", "dep"])
+    assert [p.name for p in stage.iterdir()] == ["other"]
     assert subprocess.run([runtime, "register", *args, "--package", "example"]).returncode == 1
     assert example.install(runtime).returncode == 0
     assert (example.prefix(1) / "marker").exists()

@@ -58,12 +58,9 @@ jobs:
           ~/spack/bin/spack spec zlib-ng
       - name: Download sources
         run: ~/spack/bin/spack -C config lower mirror "specs/gcc-$TARGET.json" mirror --package gmake
-      - name: Build tcc and the C program without a compiler
-        run: sh "specs/start-$TARGET.sh" "$PWD/store" stage mirror
       - name: Install without Spack
         run: |
-          stage/bootstrap-spack install "specs/gcc-$TARGET.json" --store store --stage stage \
-            --mirror mirror --package gmake -j "$(nproc)"
+          PACKAGE=gmake tests/start.sh "$TARGET"
           store/linux-*/gmake-[0-9]*/bin/make --version
       - name: Install with Spack, and compare
         run: |

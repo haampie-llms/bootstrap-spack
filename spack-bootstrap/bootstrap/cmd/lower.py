@@ -27,7 +27,10 @@ def setup_parser(subparser):
     mirror.add_argument("file")
     mirror.add_argument("directory")
     mirror.add_argument("--package", help="only for this package and its dependencies")
-    start = sp.add_parser("start", help="write a script that builds tcc without a compiler")
+    start = sp.add_parser(
+        "start",
+        help="write a kaem script that installs everything, starting without a compiler or shell",
+    )
     start.add_argument("file")
     start.add_argument("-o", "--output", required=True)
 
@@ -57,6 +60,8 @@ def lower(parser, args):
             data = json.load(f)
         root = os.path.dirname(os.path.dirname(os.path.abspath(args.file)))
         spec = os.path.relpath(os.path.abspath(args.file), root)
-        text = specfile.start_script(data, spec, os.path.basename(args.output))
-        with open(args.output, "w", encoding="utf-8") as f:
-            f.write(text)
+        name = os.path.splitext(args.output)[0]
+        texts = specfile.start_script(data, spec, f"specs/{os.path.basename(name)}.sha256")
+        for path, text in zip((args.output, f"{name}.sha256"), texts):
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)

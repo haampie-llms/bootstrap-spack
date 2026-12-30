@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
-import hashlib
 import os
 import pathlib
 import re
 import subprocess
+from typing import List
 
 import pytest
 from conftest import ROOT, SPACK
@@ -14,89 +14,59 @@ import spack.error
 
 @pytest.mark.parametrize("target", ["aarch64", "x86_64"])
 def test_start_script_is_up_to_date(target: str, tmp_path: pathlib.Path):
-    out = tmp_path / f"start-{target}.sh"
+    out = tmp_path / f"start-{target}.kaem"
     spec = os.path.join(ROOT, "specs", f"gcc-{target}.json")
     subprocess.check_call([*SPACK, "lower", "start", spec, "-o", str(out)])
-    with open(os.path.join(ROOT, "specs", out.name), encoding="utf-8") as f:
-        assert out.read_text(encoding="utf-8") == f.read()
+    for name in (out.name, f"start-{target}.sha256"):
+        with open(os.path.join(ROOT, "specs", name), encoding="utf-8") as f:
+            assert (tmp_path / name).read_text(encoding="utf-8") == f.read()
 
 
-def test_shell_quoting(tmp_path: pathlib.Path):
-    """Arguments are the same in the shell as in the runtime."""
-    line = r'run "printf" "%s|" "a b" "$$HOME \"q\" \\" "${dep:some-dep}/x" "${prefix}"'
-    command = specfile._shell_command(line, {})
-    script = f"dep_some_dep=/dep; prefix='/p q'; {command}"
-    out = subprocess.check_output(["sh", "-c", script], universal_newlines=True)
-    assert out == 'a b|$HOME "q" \\|/dep/x|/p q|'
+@pytest.mark.parametrize(
+    "line,expected",
+    [
+        ("# tcc/package.py install", ["# tcc/package.py install"]),
+        ('env-set "A" "${dep:some-dep}/bin b"', ['A="${dep_some_dep}/bin b"']),
+        ('run "${dep:x}/bin/y" "-o" "${prefix}/z"', ["${dep_x}/bin/y -o ${prefix}/z"]),
+        ('cwd "${src}/a"', ["cd ${src}/a"]),
+        ('mkdirp "a" "b"', ["${bin}/mkdir -p a", "${bin}/mkdir -p b"]),
+        ('install "${file:abc}" "f"', ["${bin}/cp ${archive}/ab/abc.gz f", "${bin}/chmod 644 f"]),
+        (
+            'install "f" "${prefix}/bin/f"',
+            ["${bin}/cp f ${prefix}/bin/f", "${bin}/chmod 755 ${prefix}/bin/f"],
+        ),
+    ],
+)
+def test_kaem_commands(line: str, expected: List[str]):
+    assert specfile._kaem_commands(line, {"abc": "ab/abc.gz"}) == expected
 
 
-@pytest.mark.parametrize("line", ['filter "a" "b" "c"', r'run "echo" "a\nb"', 'run "echo" "`x`"'])
-def test_no_equivalent_in_shell(line: str):
+@pytest.mark.parametrize(
+    "line",
+    [
+        'filter "a" "b" "c"',
+        r'run "echo" "a\nb"',
+        'run "echo" "a b"',
+        'run "echo" ""',
+        'run "echo" "$$HOME"',
+    ],
+)
+def test_no_equivalent_in_kaem(line: str):
     with pytest.raises(spack.error.SpackError):
-        specfile._shell_command(line, {})
+        specfile._kaem_commands(line, {})
 
 
-def script(tmp_path: pathlib.Path, *instructions: str) -> pathlib.Path:
-    """A start script that installs a fake tcc with the given instructions."""
-    content = b"data\n"
-    sha256 = hashlib.sha256(content).hexdigest()
-    archive = tmp_path / "mirror" / "_source-cache" / "archive" / sha256[:2]
-    archive.mkdir(parents=True)
-    (archive / sha256).write_bytes(content)
-    node = {
-        "name": "tcc",
-        "version": "1",
-        "hash": "h",
-        "arch": {"platform": "linux", "target": "aarch64"},
-        "sources": [{"sha256": sha256, "path": "packages/tcc/data"}],
-        "instructions": [x.replace("FILE", f"${{file:{sha256}}}") for x in instructions],
-    }
-    text = specfile.start_script({"spec": {"nodes": [node]}}, "specs/x.json", "start.sh")
-    # Stop before the part that needs a real tcc
-    text = text[: text.index('\n"$dep_tcc/bin/tcc"')]
-    file = tmp_path / "specs" / "start.sh"
-    file.parent.mkdir()
-    file.write_text(text, encoding="utf-8")
-    return file
-
-
-def run(file: pathlib.Path) -> subprocess.CompletedProcess:
-    dirs = [str(file.parent.parent / d) for d in ("store", "stage", "mirror")]
-    return subprocess.run(
-        ["sh", str(file), *dirs],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-    )
-
-
-def test_start_script(tmp_path: pathlib.Path):
-    file = script(
-        tmp_path,
-        "# tcc/package.py install",
-        'env-set "PATH" "/nonexistent"',
-        'mkdirp "${prefix}/bin" "${src}"',
-        'install "FILE" "${prefix}/bin/data"',
-        'cwd "${src}"',
-        'check-file "${prefix}/bin/data"',
-    )
-    result = run(file)
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert (tmp_path / "store/linux-aarch64/tcc-1-h/bin/data").read_text() == "data\n"
-
-
-def test_start_script_stops_at_first_error(tmp_path: pathlib.Path):
-    file = script(tmp_path, 'mkdirp "${src}"', 'run "false"', 'mkdirp "${prefix}/later"')
-    assert run(file).returncode == 1
-    assert not (tmp_path / "store/linux-aarch64/tcc-1-h/later").exists()
-
-
-def test_start_script_checks_sources(tmp_path: pathlib.Path):
-    file = script(tmp_path, 'mkdirp "${prefix}/bin"')
-    data = next(p for p in (tmp_path / "mirror").glob("**/*") if p.is_file())
-    data.write_bytes(b"other\n")
-    assert run(file).returncode != 0
-    assert not (tmp_path / "store/linux-aarch64/tcc-1-h").exists()
+def test_checksums_of_start_script():
+    """All archives that the script reads are verified, and exist in the mirror by that name."""
+    for target in ("aarch64", "x86_64"):
+        name = os.path.join(ROOT, "specs", f"start-{target}")
+        with open(f"{name}.kaem", encoding="utf-8") as f:
+            script = f.read()
+        with open(f"{name}.sha256", encoding="utf-8") as f:
+            checksums = dict(reversed(line.split()) for line in f)
+        used = set(re.findall(r"\$\{archive\}/(\S+)", script))
+        assert used and used == set(checksums)
+        assert all(os.path.basename(k).startswith(v) for k, v in checksums.items())
 
 
 def test_patch_program(tmp_path: pathlib.Path):

@@ -32,22 +32,33 @@ To install without Spack, only the sources are needed, which can be downloaded o
 spack -C config lower mirror specs/gcc-aarch64.json mirror
 ```
 
-Then:
+Then unpack [stage0-posix 1.9.1](https://github.com/oriansj/stage0-posix/releases/tag/Release_1.9.1),
+which is also in the mirror, copy `specs/start-aarch64.kaem` to `after.kaem` in it, and execute the
+seed in that directory:
 
 ```sh
-sh specs/start-aarch64.sh STORE STAGE mirror
-STAGE/bootstrap-spack install specs/gcc-aarch64.json --store STORE --stage STAGE --mirror mirror -j 8
+env -i REPO=$repo MIRROR=$mirror STORE=$store STAGE=$stage JOBS=8 \
+  ./bootstrap-seeds/POSIX/AArch64/kaem-optional-seed kaem.aarch64
 ```
 
-There is no compiler yet to build the C program with. So the first line runs a shell script that is
-generated from the instructions of the first three packages, and then builds the C program with tcc.
-It uses `sh`, `tar`, `gzip`, `sha256sum` and basic utilities of the host.
+The variables are absolute paths of this repository, the mirror, where to install, and a directory
+for builds. On x86_64, use `AMD64` and `kaem.amd64`. The build runs programs from the store only,
+and needs `/dev/null` and `/tmp` of the host. The seed exits with 0 even after an error, so look at
+the output.
+
+`after.kaem` runs when stage0-posix has built itself. It is generated from the instructions of the
+first three packages, builds the C program with tcc, and runs that to install the rest. To continue
+after an error, or to install more, run the C program directly:
+
+```sh
+$stage/bootstrap-spack install specs/gcc-aarch64.json --store $store --stage $stage --mirror $mirror -j 8
+```
 
 After a change to a recipe, generate the files in `specs` again, for both targets:
 
 ```sh
 spack -C config lower generate --target aarch64 -o specs/gcc-aarch64.json gcc
-spack -C config lower start -o specs/start-aarch64.sh specs/gcc-aarch64.json
+spack -C config lower start -o specs/start-aarch64.kaem specs/gcc-aarch64.json
 ```
 
 ## The spec file

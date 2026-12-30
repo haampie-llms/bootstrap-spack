@@ -33,6 +33,26 @@ class Stage0Posix(Package):
         "untar",
     )
 
+    #: The C library of M2-Planet, as far as the other packages use it
+    libc_files = (
+        "bootstrappable.c",
+        "ctype.c",
+        "fcntl.c",
+        "stdarg.h",
+        "stddef.h",
+        "stdio.c",
+        "stdio.h",
+        "stdlib.c",
+        "string.c",
+        "sys/types.h",
+        "{arch}/ELF-{arch}-debug.hex2",
+        "{arch}/libc-full.M1",
+        "{arch}/linux/fcntl.c",
+        "{arch}/linux/sys/stat.c",
+        "{arch}/linux/unistd.c",
+        "{arch}/{arch}_defs.M1",
+    )
+
     @property
     def arch(self) -> str:
         return {"aarch64": "aarch64", "x86_64": "amd64"}[str(self.spec.target.family)]
@@ -60,4 +80,8 @@ class Stage0Posix(Package):
             install(join_path(self.directory, "bin", program), prefix.bin.join(program))
         chmod = Executable(prefix.bin.chmod)
         chmod("755", prefix.bin.kaem, *(prefix.bin.join(program) for program in self.programs))
-        install_tree("M2libc", prefix.lib.M2libc)
+        libc = prefix.lib.M2libc
+        mkdirp(join_path(libc, "sys"), join_path(libc, self.arch, "linux", "sys"))
+        for name in self.libc_files:
+            name = name.format(arch=self.arch)
+            install(join_path("M2libc", name), join_path(libc, name))
