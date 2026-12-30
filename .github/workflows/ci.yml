@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 env:
-  SPACK_COMMIT: f0ee4c239c
+  SPACK_COMMIT: f0ee4c239c7e003c4c44b4380d13a5cc48e21ad9
 
 jobs:
   tests:

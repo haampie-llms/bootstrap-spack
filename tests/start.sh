@@ -12,7 +12,11 @@ esac
 repo=$(cd "$(dirname "$0")/.." && pwd)
 top=$PWD
 rm -rf stage0-posix-1.9.1
-tar -xzf mirror/_source-cache/archive/f4/f4fdda*.tar.gz
+# Nothing can verify this one later
+sha256=f4fdda675de90ab034fd3467ef43cddff61b3d372f8e0e5c2d25d145f224226f
+seed_archive=mirror/_source-cache/archive/f4/$sha256.tar.gz
+echo "$sha256  $seed_archive" | sha256sum -c -
+tar -xzf "$seed_archive"
 cp "$repo/specs/start-$1.kaem" stage0-posix-1.9.1/after.kaem
 cd stage0-posix-1.9.1
 env -i REPO="$repo" MIRROR="$top/mirror" STORE="$top/store" STAGE="$top/stage" \

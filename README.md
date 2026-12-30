@@ -32,9 +32,11 @@ To install without Spack, only the sources are needed, which can be downloaded o
 spack -C config lower mirror specs/gcc-aarch64.json mirror
 ```
 
-Then unpack [stage0-posix 1.9.1](https://github.com/oriansj/stage0-posix/releases/tag/Release_1.9.1),
-which is also in the mirror, copy `specs/start-aarch64.kaem` to `after.kaem` in it, and execute the
-seed in that directory:
+Then check that the sha256 of the
+[stage0-posix 1.9.1](https://github.com/oriansj/stage0-posix/releases/tag/Release_1.9.1) archive,
+which is also in the mirror, is `f4fdda675de90ab034fd3467ef43cddff61b3d372f8e0e5c2d25d145f224226f`:
+it is the only source that the build cannot verify itself. Unpack it, copy
+`specs/start-aarch64.kaem` to `after.kaem` in it, and execute the seed in that directory:
 
 ```sh
 env -i REPO=$repo MIRROR=$mirror STORE=$store STAGE=$stage JOBS=8 \
