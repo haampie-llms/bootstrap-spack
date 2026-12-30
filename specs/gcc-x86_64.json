@@ -27,7 +27,7 @@
     "dependencies": [
      {
       "name": "binutils",
-      "hash": "tnixwon7ztmw6p5ftn76tbrsftldopck",
+      "hash": "ohbrmoknmilugzbjo2ew6wj7lbpnfcpg",
       "parameters": {
        "deptypes": [
         "build",
@@ -108,7 +108,7 @@
      },
      {
       "name": "gcc-boot-wrapper",
-      "hash": "sr4wyztvotnvt3s32pm6rvgk63hisd3i",
+      "hash": "7ki2gqqmzvjkx7fhd6bcxznldxca25iq",
       "parameters": {
        "deptypes": [
         "build"
@@ -118,7 +118,7 @@
      },
      {
       "name": "glibc",
-      "hash": "jz7tfnnuh42pyc3hc43bs37ghc6qdf7g",
+      "hash": "tulmjcdngkfftnjhkumrmdcj4hmwhgok",
       "parameters": {
        "deptypes": [
         "build",
@@ -169,7 +169,7 @@
      },
      {
       "name": "libstdcxx-boot1",
-      "hash": "o74ti2zdro7v3ge43kiougvv4guyrumk",
+      "hash": "mmku6jlzswl5ruv6uguziwqcpxcd5yqj",
       "parameters": {
        "deptypes": [
         "build"
@@ -259,7 +259,7 @@
      },
      {
       "name": "zlib-ng",
-      "hash": "e4q2hw7jczpeqtyn4w4amtfvmvjlfj4b",
+      "hash": "svyemrkuc7oilp52ps34am5qa23xyndc",
       "parameters": {
        "deptypes": [
         "build"
@@ -269,7 +269,7 @@
      },
      {
       "name": "zstd",
-      "hash": "wvmlphxcnwy327l7z7dc2ldhjabhjp4q",
+      "hash": "o4ljiliocan2mzhhtta7nnq57hpu354p",
       "parameters": {
        "deptypes": [
         "build"
@@ -281,7 +281,7 @@
     "annotations": {
      "original_specfile_version": 6
     },
-    "hash": "tdk35vaojflhfonfdo7aafzrkgpw5m27",
+    "hash": "kppn7ihbg4lpeekoy3aqwdz3wfihbef6",
     "instructions": [
      "# spack",
      "env-set \"PATH\" \"${dep:binutils}/bin:${dep:binutils-boot1}/bin:${dep:dash}/bin:${dep:diffutils}/bin:${dep:findutils}/bin:${dep:gawk}/bin:${dep:gcc-boot-wrapper}/bin:${dep:gcc-boot2}/bin:${dep:glibc}/bin:${dep:gmake}/bin:${dep:grep-boot}/bin:${dep:libstdcxx-boot1}/bin:${dep:sed}/bin:${dep:tar}/bin:${dep:xz}/bin:${dep:zlib-ng}/bin:${dep:zstd}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
@@ -491,7 +491,7 @@
      },
      {
       "name": "gcc-boot-wrapper",
-      "hash": "sr4wyztvotnvt3s32pm6rvgk63hisd3i",
+      "hash": "7ki2gqqmzvjkx7fhd6bcxznldxca25iq",
       "parameters": {
        "deptypes": [
         "build"
@@ -501,7 +501,7 @@
      },
      {
       "name": "glibc",
-      "hash": "jz7tfnnuh42pyc3hc43bs37ghc6qdf7g",
+      "hash": "tulmjcdngkfftnjhkumrmdcj4hmwhgok",
       "parameters": {
        "deptypes": [
         "build",
@@ -552,7 +552,7 @@
      },
      {
       "name": "libstdcxx-boot1",
-      "hash": "o74ti2zdro7v3ge43kiougvv4guyrumk",
+      "hash": "mmku6jlzswl5ruv6uguziwqcpxcd5yqj",
       "parameters": {
        "deptypes": [
         "build"
@@ -642,7 +642,7 @@
      },
      {
       "name": "zlib-ng",
-      "hash": "e4q2hw7jczpeqtyn4w4amtfvmvjlfj4b",
+      "hash": "svyemrkuc7oilp52ps34am5qa23xyndc",
       "parameters": {
        "deptypes": [
         "build"
@@ -652,7 +652,7 @@
      },
      {
       "name": "zstd",
-      "hash": "wvmlphxcnwy327l7z7dc2ldhjabhjp4q",
+      "hash": "o4ljiliocan2mzhhtta7nnq57hpu354p",
       "parameters": {
        "deptypes": [
         "build"
@@ -664,7 +664,7 @@
     "annotations": {
      "original_specfile_version": 6
     },
-    "hash": "tnixwon7ztmw6p5ftn76tbrsftldopck",
+    "hash": "ohbrmoknmilugzbjo2ew6wj7lbpnfcpg",
     "instructions": [
      "# spack",
      "env-set \"PATH\" \"${dep:binutils-boot1}/bin:${dep:bison}/bin:${dep:dash}/bin:${dep:diffutils}/bin:${dep:findutils}/bin:${dep:gawk}/bin:${dep:gcc-boot-wrapper}/bin:${dep:gcc-boot2}/bin:${dep:glibc}/bin:${dep:gmake}/bin:${dep:grep-boot}/bin:${dep:libstdcxx-boot1}/bin:${dep:m4}/bin:${dep:sed}/bin:${dep:tar}/bin:${dep:xz}/bin:${dep:zlib-ng}/bin:${dep:zstd}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
@@ -6871,7 +6871,7 @@
      },
      {
       "name": "glibc",
-      "hash": "jz7tfnnuh42pyc3hc43bs37ghc6qdf7g",
+      "hash": "tulmjcdngkfftnjhkumrmdcj4hmwhgok",
       "parameters": {
        "deptypes": [
         "build",
@@ -6954,7 +6954,7 @@
     "annotations": {
      "original_specfile_version": 6
     },
-    "hash": "sr4wyztvotnvt3s32pm6rvgk63hisd3i",
+    "hash": "7ki2gqqmzvjkx7fhd6bcxznldxca25iq",
     "instructions": [
      "# spack",
      "env-set \"PATH\" \"${dep:binutils-boot1}/bin:${dep:dash}/bin:${dep:gcc-boot2}/bin:${dep:glibc}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
@@ -7009,7 +7009,7 @@
     "patches": [
      "bc70f54867c677eb12db6b36eaeef738a663e413d69cbba344f81d283bdacf59"
     ],
-    "package_hash": "qly2svgio3ofivswsqgucxaodfslckmjsd4swan6tgwipixizgza====",
+    "package_hash": "bcyemoq2ahrtnrzpbar5ecpl3fkp2el3w7pc5fa2dly4jt6n7oiq====",
     "dependencies": [
      {
       "name": "binutils-boot1",
@@ -7267,7 +7267,7 @@
     "annotations": {
      "original_specfile_version": 6
     },
-    "hash": "jz7tfnnuh42pyc3hc43bs37ghc6qdf7g",
+    "hash": "tulmjcdngkfftnjhkumrmdcj4hmwhgok",
     "instructions": [
      "# spack",
      "env-set \"PATH\" \"${dep:binutils-boot1}/bin:${dep:bison}/bin:${dep:dash}/bin:${dep:diffutils}/bin:${dep:findutils}/bin:${dep:gawk}/bin:${dep:gcc-boot2}/bin:${dep:gmake}/bin:${dep:grep-boot}/bin:${dep:linux-headers}/bin:${dep:m4}/bin:${dep:python}/bin:${dep:sed}/bin:${dep:tar}/bin:${dep:xz}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
@@ -7284,6 +7284,8 @@
      "patch \"bc70f54867c677eb12db6b36eaeef738a663e413d69cbba344f81d283bdacf59\" \"1\"",
      "# build_systems/bootstrap.py patch",
      "run \"${dep:patch-shebangs}/bin/patch-shebangs\" \"${dep:dash}/bin/sh\" \"${src}\"",
+     "# build_systems/bootstrap.py replace_bin_sh",
+     "replace \"/bin/sh\" \"${dep:dash}/bin/sh\" \"sysdeps/posix/system.c\" \"sysdeps/unix/sysv/linux/paths.h\" \"libio/oldiopopen.c\"",
      "# build_systems/bootstrap.py configure",
      "mkdirp \"build\"",
      "cwd \"${src}/build\"",
@@ -7415,7 +7417,7 @@
      },
      {
       "name": "gcc-boot-wrapper",
-      "hash": "sr4wyztvotnvt3s32pm6rvgk63hisd3i",
+      "hash": "7ki2gqqmzvjkx7fhd6bcxznldxca25iq",
       "parameters": {
        "deptypes": [
         "build"
@@ -7425,7 +7427,7 @@
      },
      {
       "name": "glibc",
-      "hash": "jz7tfnnuh42pyc3hc43bs37ghc6qdf7g",
+      "hash": "tulmjcdngkfftnjhkumrmdcj4hmwhgok",
       "parameters": {
        "deptypes": [
         "build",
@@ -7558,7 +7560,7 @@
     "annotations": {
      "original_specfile_version": 6
     },
-    "hash": "o74ti2zdro7v3ge43kiougvv4guyrumk",
+    "hash": "mmku6jlzswl5ruv6uguziwqcpxcd5yqj",
     "instructions": [
      "# spack",
      "env-set \"PATH\" \"${dep:binutils-boot1}/bin:${dep:dash}/bin:${dep:diffutils}/bin:${dep:findutils}/bin:${dep:gawk}/bin:${dep:gcc-boot-wrapper}/bin:${dep:gcc-boot2}/bin:${dep:glibc}/bin:${dep:gmake}/bin:${dep:grep-boot}/bin:${dep:sed}/bin:${dep:tar}/bin:${dep:xz}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
@@ -7709,7 +7711,7 @@
      },
      {
       "name": "gcc-boot-wrapper",
-      "hash": "sr4wyztvotnvt3s32pm6rvgk63hisd3i",
+      "hash": "7ki2gqqmzvjkx7fhd6bcxznldxca25iq",
       "parameters": {
        "deptypes": [
         "build"
@@ -7719,7 +7721,7 @@
      },
      {
       "name": "glibc",
-      "hash": "jz7tfnnuh42pyc3hc43bs37ghc6qdf7g",
+      "hash": "tulmjcdngkfftnjhkumrmdcj4hmwhgok",
       "parameters": {
        "deptypes": [
         "build",
@@ -7852,7 +7854,7 @@
     "annotations": {
      "original_specfile_version": 6
     },
-    "hash": "e4q2hw7jczpeqtyn4w4amtfvmvjlfj4b",
+    "hash": "svyemrkuc7oilp52ps34am5qa23xyndc",
     "instructions": [
      "# spack",
      "env-set \"PATH\" \"${dep:binutils-boot1}/bin:${dep:dash}/bin:${dep:diffutils}/bin:${dep:findutils}/bin:${dep:gawk}/bin:${dep:gcc-boot-wrapper}/bin:${dep:gcc-boot2}/bin:${dep:glibc}/bin:${dep:gmake}/bin:${dep:grep-boot}/bin:${dep:sed}/bin:${dep:tar}/bin:${dep:xz}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
@@ -7988,7 +7990,7 @@
      },
      {
       "name": "gcc-boot-wrapper",
-      "hash": "sr4wyztvotnvt3s32pm6rvgk63hisd3i",
+      "hash": "7ki2gqqmzvjkx7fhd6bcxznldxca25iq",
       "parameters": {
        "deptypes": [
         "build"
@@ -7998,7 +8000,7 @@
      },
      {
       "name": "glibc",
-      "hash": "jz7tfnnuh42pyc3hc43bs37ghc6qdf7g",
+      "hash": "tulmjcdngkfftnjhkumrmdcj4hmwhgok",
       "parameters": {
        "deptypes": [
         "build",
@@ -8131,7 +8133,7 @@
     "annotations": {
      "original_specfile_version": 6
     },
-    "hash": "wvmlphxcnwy327l7z7dc2ldhjabhjp4q",
+    "hash": "o4ljiliocan2mzhhtta7nnq57hpu354p",
     "instructions": [
      "# spack",
      "env-set \"PATH\" \"${dep:binutils-boot1}/bin:${dep:dash}/bin:${dep:diffutils}/bin:${dep:findutils}/bin:${dep:gawk}/bin:${dep:gcc-boot-wrapper}/bin:${dep:gcc-boot2}/bin:${dep:glibc}/bin:${dep:gmake}/bin:${dep:grep-boot}/bin:${dep:sed}/bin:${dep:tar}/bin:${dep:xz}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
