@@ -1,0 +1,15 @@
+config:
+  extensions: [../spack-bootstrap]
+  install_tree:
+    projections:
+      all: "{architecture.platform}-{architecture.target}/{name}-{version}-{hash}"
+      bzip2-boot: "{name}-{version}"
+      coreutils-boot: "{name}-{version}"
+      dash-boot: "{name}-{version}"
+      gmake-boot: "{name}-{version}"
+      gzip-boot: "{name}-{version}"
+      patch-boot: "{name}-{version}"
+      patch-shebangs: "{name}-{version}"
+      sed-boot: "{name}-{version}"
+      tar-boot: "{name}-{version}"
+      tcc: "{name}-{version}"

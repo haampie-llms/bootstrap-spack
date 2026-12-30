@@ -1,0 +1,2542 @@
+{
+ "spec": {
+  "_meta": {
+   "version": 6
+  },
+  "nodes": [
+   {
+    "name": "gcc-boot0",
+    "version": "4.7-2013.11",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "patches": [
+      "460d807bd098ddb96916ecd2a6a626a4b6748428c4c4dde9f356ebe5c5f59111",
+      "4ac61493ba4b890f353ebe4d78fc4841a5ad3f5e938a676e68004cc02dba6c18",
+      "8394dd2bbaf697cc785e3d4dde46fa25fe009b9360461c1f29f3c15ba1599a7a",
+      "e09ad9b51bb87f27cc817c114c61f94498b81037029b9159b402765fa9304dd9"
+     ],
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "patches": [
+     "e09ad9b51bb87f27cc817c114c61f94498b81037029b9159b402765fa9304dd9",
+     "460d807bd098ddb96916ecd2a6a626a4b6748428c4c4dde9f356ebe5c5f59111",
+     "8394dd2bbaf697cc785e3d4dde46fa25fe009b9360461c1f29f3c15ba1599a7a",
+     "4ac61493ba4b890f353ebe4d78fc4841a5ad3f5e938a676e68004cc02dba6c18"
+    ],
+    "package_hash": "uoxdzowdfqxdhpi7zeol2kxnocl5efdppuf2h3ddcgkvsffp7csa====",
+    "dependencies": [
+     {
+      "name": "binutils-boot0",
+      "hash": "gzmtasxoibj7odcuooduph355hyodtu4",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "run"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "bzip2-boot",
+      "hash": "gsmiv2rvzjvnoao4etacgw6veg5svzi4",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "coreutils-boot",
+      "hash": "jqi5pysanif6mobshwxproy6tm5nhrsm",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "dash-boot",
+      "hash": "emn63445n3s7dhqbypagrfcgjmsqdalu",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "diffutils",
+      "hash": "too32dxffzyu6oecblkuygwmhnnjb5wt",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "findutils",
+      "hash": "vphjhnb5n5yrglv3ldumloeaazdndxie",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gawk-boot",
+      "hash": "k6i46tk3357eqy7mv6qkihnn423dlhzi",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake",
+      "hash": "qnsmb5n6qfbkbezj7git2v4ze2f3qh4h",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake-boot",
+      "hash": "qh34kb2e7p5j2ngevonsmmut7l2hfra5",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmp",
+      "hash": "7nvi3bkgsjjgijc75pn3imqkmcsfwxmj",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "grep-boot",
+      "hash": "canmejb2pta2czwubcno3wmidg7mmwno",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gzip-boot",
+      "hash": "vd6ctf5okfobzmi4bisbybsvo2nxw3dk",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "m4",
+      "hash": "tlbt2irqwulxodjr5ao5exnsav6wuzls",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "mpc",
+      "hash": "gcuyuq6nrzkifwcdcdvnzhvxxiw2bz7k",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "mpfr",
+      "hash": "otqqqzc54j7dfcmts53l4gfjdizvc444",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-boot",
+      "hash": "2xdllrujqhjybx5lymm5xszkddsc6cay",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-shebangs",
+      "hash": "it3imovndijdodlrljwhrvebnlcmlsng",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "sed-boot",
+      "hash": "asxdo4polxwced5zdy5gokcdftccxopa",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tar-boot",
+      "hash": "24jvwkd4e3fhsl7ykzmbcqdtoz63mdqx",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tcc",
+      "hash": "a2y67xfsdzs6cxenz2eaatic4wkfdzqe",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     }
+    ],
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "xkfotmwhfcrikh6f3k6xkckweiiuk6fn",
+    "instructions": [
+     "# spack",
+     "env-set \"PATH\" \"${dep:binutils-boot0}/bin:${dep:diffutils}/bin:${dep:findutils}/bin:${dep:gawk-boot}/bin:${dep:gmake}/bin:${dep:gmp}/bin:${dep:grep-boot}/bin:${dep:m4}/bin:${dep:mpc}/bin:${dep:mpfr}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
+     "env-set \"SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-set \"CONFIG_SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-append \"MAKEFLAGS\" \"SHELL=${dep:dash-boot}/bin/sh\" \" \"",
+     "env-set \"SOURCE_DATE_EPOCH\" \"0\"",
+     "env-set \"HOME\" \"${stage}\"",
+     "env-set \"TMPDIR\" \"${stage}\"",
+     "env-set \"TERM\" \"dumb\"",
+     "env-set \"LC_ALL\" \"C\"",
+     "env-set \"CFLAGS_FOR_TARGET\" \"-O2 -fdebug-prefix-map=${stage}=.\"",
+     "env-set \"CXXFLAGS_FOR_TARGET\" \"-O2 -fdebug-prefix-map=${stage}=.\"",
+     "unpack \"d0ea2c72ceb66d3851986840dd8962941824a2980a8aca2a800abb5b489acedf\" \"${src}\"",
+     "cwd \"${src}\"",
+     "patch \"e09ad9b51bb87f27cc817c114c61f94498b81037029b9159b402765fa9304dd9\" \"1\"",
+     "patch \"460d807bd098ddb96916ecd2a6a626a4b6748428c4c4dde9f356ebe5c5f59111\" \"1\"",
+     "patch \"8394dd2bbaf697cc785e3d4dde46fa25fe009b9360461c1f29f3c15ba1599a7a\" \"1\"",
+     "patch \"4ac61493ba4b890f353ebe4d78fc4841a5ad3f5e938a676e68004cc02dba6c18\" \"1\"",
+     "# build_systems/bootstrap.py patch",
+     "run \"${dep:patch-shebangs}/bin/patch-shebangs\" \"${dep:dash-boot}/bin/sh\" \"${src}\"",
+     "# gcc_boot0/package.py edit",
+     "filter \"^LIBGCC2_DEBUG_CFLAGS = -g(\\n?)$$\" \"LIBGCC2_DEBUG_CFLAGS =\" \"libgcc/Makefile.in\"",
+     "# build_systems/bootstrap.py configure",
+     "mkdirp \"_build\"",
+     "cwd \"${src}/_build\"",
+     "run \"${dep:dash-boot}/bin/sh\" \"../configure\" \"--prefix=${prefix}\" \"--disable-dependency-tracking\" \"CONFIG_SHELL=${dep:dash-boot}/bin/sh\" \"SHELL=${dep:dash-boot}/bin/sh\" \"MAKEINFO=true\" \"--build=aarch64-unknown-linux-musl\" \"--host=aarch64-unknown-linux-musl\" \"--target=aarch64-unknown-linux-musl\" \"--enable-languages=c,c++\" \"--enable-static\" \"--disable-shared\" \"--disable-bootstrap\" \"--disable-multilib\" \"--disable-decimal-float\" \"--disable-lto\" \"--disable-lto-plugin\" \"--disable-libatomic\" \"--disable-libgomp\" \"--disable-libitm\" \"--disable-libquadmath\" \"--disable-libsanitizer\" \"--disable-libssp\" \"--disable-libvtv\" \"--disable-threads\" \"--disable-libstdcxx-pch\" \"--disable-build-with-cxx\" \"--disable-plugin\" \"--disable-libcilkrts\" \"--disable-libmudflap\" \"CC=tcc\" \"CC_FOR_BUILD=tcc\" \"CXX=tcc\" \"CXXCPP=tcc -E\" \"CFLAGS=-DHAVE_ALLOCA_H\" \"--with-sysroot=${dep:tcc}\" \"--with-native-system-header-dir=/include\" \"--with-gmp=${dep:gmp}\" \"--with-mpfr=${dep:mpfr}\" \"--with-mpc=${dep:mpc}\" \"--with-as=${dep:binutils-boot0}/bin/as\" \"--with-ld=${dep:binutils-boot0}/bin/ld\"",
+     "cwd \"${src}\"",
+     "# build_systems/bootstrap.py build",
+     "cwd \"${src}/_build\"",
+     "# build_systems/bootstrap.py make",
+     "run \"${dep:gmake}/bin/make\" \"-j${jobs}\" \"SHELL=${dep:dash-boot}/bin/sh\" \"MAKEINFO=true\"",
+     "# build_systems/bootstrap.py build",
+     "cwd \"${src}\"",
+     "# build_systems/bootstrap.py install",
+     "cwd \"${src}/_build\"",
+     "# build_systems/bootstrap.py make",
+     "run \"${dep:gmake}/bin/make\" \"-j${jobs}\" \"SHELL=${dep:dash-boot}/bin/sh\" \"install\" \"MAKEINFO=true\"",
+     "# build_systems/bootstrap.py install",
+     "cwd \"${src}\"",
+     "# build_systems/bootstrap.py finalize",
+     "cwd \"${prefix}\"",
+     "run \"${dep:dash-boot}/bin/sh\" \"-c\" \"rm -f lib/*.la lib64/*.la\"",
+     "cwd \"${src}\"",
+     "run \"${dep:coreutils-boot}/bin/chmod\" \"-R\" \"u=rwX,go=rX\" \"${prefix}\"",
+     "# spack",
+     "check-not-empty \"${prefix}\""
+    ],
+    "sources": [
+     {
+      "sha256": "d0ea2c72ceb66d3851986840dd8962941824a2980a8aca2a800abb5b489acedf",
+      "url": "https://launchpadlibrarian.net/156843777/gcc-linaro-4.7-2013.11.tar.bz2"
+     },
+     {
+      "sha256": "e09ad9b51bb87f27cc817c114c61f94498b81037029b9159b402765fa9304dd9",
+      "path": "packages/gcc_boot0/0001-alloca.patch"
+     },
+     {
+      "sha256": "460d807bd098ddb96916ecd2a6a626a4b6748428c4c4dde9f356ebe5c5f59111",
+      "path": "packages/gcc_boot0/0002-tree-ssa-ccp-spill.patch"
+     },
+     {
+      "sha256": "8394dd2bbaf697cc785e3d4dde46fa25fe009b9360461c1f29f3c15ba1599a7a",
+      "path": "packages/gcc_boot0/0003-libstdcxx-musl-glibc-prereq.patch"
+     },
+     {
+      "sha256": "4ac61493ba4b890f353ebe4d78fc4841a5ad3f5e938a676e68004cc02dba6c18",
+      "path": "packages/gcc_boot0/0004-libstdcxx-generic-ctype.patch"
+     }
+    ]
+   },
+   {
+    "name": "binutils-boot0",
+    "version": "2.30",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "patches": [
+      "bc8d5c498954ef434e94026fdf4a6b7bea5afaea140cd9d03c08bc4e23156511"
+     ],
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "patches": [
+     "bc8d5c498954ef434e94026fdf4a6b7bea5afaea140cd9d03c08bc4e23156511"
+    ],
+    "package_hash": "b6a2pj2okxlscwrpfnby2xenddcpthnl53wyvdkhv5vuiwlb6alq====",
+    "dependencies": [
+     {
+      "name": "bzip2-boot",
+      "hash": "gsmiv2rvzjvnoao4etacgw6veg5svzi4",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "coreutils-boot",
+      "hash": "jqi5pysanif6mobshwxproy6tm5nhrsm",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "dash-boot",
+      "hash": "emn63445n3s7dhqbypagrfcgjmsqdalu",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "diffutils",
+      "hash": "too32dxffzyu6oecblkuygwmhnnjb5wt",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gawk-boot",
+      "hash": "k6i46tk3357eqy7mv6qkihnn423dlhzi",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake",
+      "hash": "qnsmb5n6qfbkbezj7git2v4ze2f3qh4h",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake-boot",
+      "hash": "qh34kb2e7p5j2ngevonsmmut7l2hfra5",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "grep-boot",
+      "hash": "canmejb2pta2czwubcno3wmidg7mmwno",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gzip-boot",
+      "hash": "vd6ctf5okfobzmi4bisbybsvo2nxw3dk",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "m4",
+      "hash": "tlbt2irqwulxodjr5ao5exnsav6wuzls",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-boot",
+      "hash": "2xdllrujqhjybx5lymm5xszkddsc6cay",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-shebangs",
+      "hash": "it3imovndijdodlrljwhrvebnlcmlsng",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "sed-boot",
+      "hash": "asxdo4polxwced5zdy5gokcdftccxopa",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tar-boot",
+      "hash": "24jvwkd4e3fhsl7ykzmbcqdtoz63mdqx",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tcc",
+      "hash": "a2y67xfsdzs6cxenz2eaatic4wkfdzqe",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     }
+    ],
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "gzmtasxoibj7odcuooduph355hyodtu4",
+    "instructions": [
+     "# spack",
+     "env-set \"PATH\" \"${dep:diffutils}/bin:${dep:gawk-boot}/bin:${dep:gmake}/bin:${dep:grep-boot}/bin:${dep:m4}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
+     "env-set \"SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-set \"CONFIG_SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-append \"MAKEFLAGS\" \"SHELL=${dep:dash-boot}/bin/sh\" \" \"",
+     "env-set \"SOURCE_DATE_EPOCH\" \"0\"",
+     "env-set \"HOME\" \"${stage}\"",
+     "env-set \"TMPDIR\" \"${stage}\"",
+     "env-set \"TERM\" \"dumb\"",
+     "env-set \"LC_ALL\" \"C\"",
+     "env-set \"ac_cv_prog_lex_root\" \"lex.yy\"",
+     "env-set \"lt_cv_sys_max_cmd_len\" \"131072\"",
+     "unpack \"8c3850195d1c093d290a716e20ebcaa72eda32abf5e3d8611154b39cff79e9ea\" \"${src}\"",
+     "cwd \"${src}\"",
+     "patch \"bc8d5c498954ef434e94026fdf4a6b7bea5afaea140cd9d03c08bc4e23156511\" \"1\"",
+     "# build_systems/bootstrap.py patch",
+     "run \"${dep:patch-shebangs}/bin/patch-shebangs\" \"${dep:dash-boot}/bin/sh\" \"${src}\"",
+     "# build_systems/bootstrap.py configure",
+     "run \"${dep:dash-boot}/bin/sh\" \"./configure\" \"--prefix=${prefix}\" \"--disable-dependency-tracking\" \"CONFIG_SHELL=${dep:dash-boot}/bin/sh\" \"SHELL=${dep:dash-boot}/bin/sh\" \"MAKEINFO=true\" \"--build=aarch64-unknown-linux-musl\" \"--host=aarch64-unknown-linux-musl\" \"--target=aarch64-unknown-linux-musl\" \"--enable-64-bit-bfd\" \"--enable-deterministic-archives\" \"--disable-nls\" \"--disable-werror\" \"CC=tcc\" \"LD=tcc\" \"AR=tcc -ar\" \"RANLIB=true\" \"CFLAGS=-O2\" \"--with-sysroot=${dep:tcc}\" \"--disable-plugins\" \"--enable-static\" \"--disable-shared\"",
+     "# build_systems/bootstrap.py make",
+     "run \"${dep:gmake}/bin/make\" \"-j${jobs}\" \"SHELL=${dep:dash-boot}/bin/sh\" \"MAKEINFO=true\" \"M4=${dep:m4}/bin/m4\"",
+     "run \"${dep:gmake}/bin/make\" \"-j${jobs}\" \"SHELL=${dep:dash-boot}/bin/sh\" \"install\" \"MAKEINFO=true\" \"M4=${dep:m4}/bin/m4\"",
+     "# build_systems/bootstrap.py finalize",
+     "cwd \"${prefix}\"",
+     "run \"${dep:dash-boot}/bin/sh\" \"-c\" \"rm -f lib/*.la lib64/*.la\"",
+     "cwd \"${src}\"",
+     "run \"${dep:coreutils-boot}/bin/chmod\" \"-R\" \"u=rwX,go=rX\" \"${prefix}\"",
+     "# spack",
+     "check-not-empty \"${prefix}\""
+    ],
+    "sources": [
+     {
+      "sha256": "8c3850195d1c093d290a716e20ebcaa72eda32abf5e3d8611154b39cff79e9ea",
+      "url": "https://ftp.gnu.org/gnu/binutils/binutils-2.30.tar.gz"
+     },
+     {
+      "sha256": "bc8d5c498954ef434e94026fdf4a6b7bea5afaea140cd9d03c08bc4e23156511",
+      "path": "packages/binutils_boot0/arm64-elfnn-howto.patch"
+     }
+    ]
+   },
+   {
+    "name": "bzip2-boot",
+    "version": "1.0.8",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "vvit7e7bdjyhsms7b6fbzmebetmpq4t7flfmn274xee5gibakyea====",
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "gsmiv2rvzjvnoao4etacgw6veg5svzi4",
+    "seed": true
+   },
+   {
+    "name": "coreutils-boot",
+    "version": "5.0",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "qdxr2zgjyiblvjy2rsdnxhsaufxp7dsguqyrqrakgbgyqcyrl55q====",
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "jqi5pysanif6mobshwxproy6tm5nhrsm",
+    "seed": true
+   },
+   {
+    "name": "dash-boot",
+    "version": "0.5.12",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "hwpsd7yktjtrnby57b46swrn7nwfgoggtnnuff5vygwh2fmmzgma====",
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "emn63445n3s7dhqbypagrfcgjmsqdalu",
+    "seed": true
+   },
+   {
+    "name": "diffutils",
+    "version": "2.7",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "puhqp7dro7y3bwxeyxckzuj3znykjmznx2hwohbc6vbgyhwpdlxq====",
+    "dependencies": [
+     {
+      "name": "bzip2-boot",
+      "hash": "gsmiv2rvzjvnoao4etacgw6veg5svzi4",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "coreutils-boot",
+      "hash": "jqi5pysanif6mobshwxproy6tm5nhrsm",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "dash-boot",
+      "hash": "emn63445n3s7dhqbypagrfcgjmsqdalu",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake-boot",
+      "hash": "qh34kb2e7p5j2ngevonsmmut7l2hfra5",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "grep-boot",
+      "hash": "canmejb2pta2czwubcno3wmidg7mmwno",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gzip-boot",
+      "hash": "vd6ctf5okfobzmi4bisbybsvo2nxw3dk",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-boot",
+      "hash": "2xdllrujqhjybx5lymm5xszkddsc6cay",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-shebangs",
+      "hash": "it3imovndijdodlrljwhrvebnlcmlsng",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "sed-boot",
+      "hash": "asxdo4polxwced5zdy5gokcdftccxopa",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tar-boot",
+      "hash": "24jvwkd4e3fhsl7ykzmbcqdtoz63mdqx",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tcc",
+      "hash": "a2y67xfsdzs6cxenz2eaatic4wkfdzqe",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     }
+    ],
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "too32dxffzyu6oecblkuygwmhnnjb5wt",
+    "instructions": [
+     "# spack",
+     "env-set \"PATH\" \"${dep:grep-boot}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
+     "env-set \"SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-set \"CONFIG_SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-append \"MAKEFLAGS\" \"SHELL=${dep:dash-boot}/bin/sh\" \" \"",
+     "env-set \"SOURCE_DATE_EPOCH\" \"0\"",
+     "env-set \"HOME\" \"${stage}\"",
+     "env-set \"TMPDIR\" \"${stage}\"",
+     "env-set \"TERM\" \"dumb\"",
+     "env-set \"LC_ALL\" \"C\"",
+     "unpack \"d5f2489c4056a31528e3ada4adacc23d498532b0af1a980f2f76158162b139d6\" \"${src}\"",
+     "cwd \"${src}\"",
+     "# build_systems/bootstrap.py patch",
+     "run \"${dep:patch-shebangs}/bin/patch-shebangs\" \"${dep:dash-boot}/bin/sh\" \"${src}\"",
+     "# build_systems/bootstrap.py edit",
+     "install \"${file:6fb7f3276a6be9e7f92832c612433c45d2cccfe2ba5b5a70077b00bcc23f94c5}\" \"Makefile\"",
+     "# build_systems/bootstrap.py make",
+     "run \"${dep:gmake-boot}/bin/make\" \"-j1\" \"SHELL=${dep:dash-boot}/bin/sh\" \"-f\" \"Makefile\" \"PREFIX=${prefix}\"",
+     "run \"${dep:gmake-boot}/bin/make\" \"-j1\" \"SHELL=${dep:dash-boot}/bin/sh\" \"-f\" \"Makefile\" \"PREFIX=${prefix}\" \"install\"",
+     "# build_systems/bootstrap.py finalize",
+     "cwd \"${prefix}\"",
+     "run \"${dep:dash-boot}/bin/sh\" \"-c\" \"rm -f lib/*.la lib64/*.la\"",
+     "cwd \"${src}\"",
+     "run \"${dep:coreutils-boot}/bin/chmod\" \"-R\" \"u=rwX,go=rX\" \"${prefix}\"",
+     "# spack",
+     "check-not-empty \"${prefix}\""
+    ],
+    "sources": [
+     {
+      "sha256": "d5f2489c4056a31528e3ada4adacc23d498532b0af1a980f2f76158162b139d6",
+      "url": "https://mirrors.kernel.org/gnu/diffutils/diffutils-2.7.tar.gz"
+     },
+     {
+      "sha256": "6fb7f3276a6be9e7f92832c612433c45d2cccfe2ba5b5a70077b00bcc23f94c5",
+      "path": "packages/diffutils/files/Makefile"
+     }
+    ]
+   },
+   {
+    "name": "gmake-boot",
+    "version": "3.82",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "kanv7mei3qnvm6y6rsgw23tmn47ol4svbkdpg543mqlyeowvmpaa====",
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "qh34kb2e7p5j2ngevonsmmut7l2hfra5",
+    "seed": true
+   },
+   {
+    "name": "grep-boot",
+    "version": "2.4",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "63vixncirrlwczpz3q2aez2pzz64kg5qmotldwcga4x5l2endhdq====",
+    "dependencies": [
+     {
+      "name": "bzip2-boot",
+      "hash": "gsmiv2rvzjvnoao4etacgw6veg5svzi4",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "coreutils-boot",
+      "hash": "jqi5pysanif6mobshwxproy6tm5nhrsm",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "dash-boot",
+      "hash": "emn63445n3s7dhqbypagrfcgjmsqdalu",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake-boot",
+      "hash": "qh34kb2e7p5j2ngevonsmmut7l2hfra5",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gzip-boot",
+      "hash": "vd6ctf5okfobzmi4bisbybsvo2nxw3dk",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-boot",
+      "hash": "2xdllrujqhjybx5lymm5xszkddsc6cay",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-shebangs",
+      "hash": "it3imovndijdodlrljwhrvebnlcmlsng",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "sed-boot",
+      "hash": "asxdo4polxwced5zdy5gokcdftccxopa",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tar-boot",
+      "hash": "24jvwkd4e3fhsl7ykzmbcqdtoz63mdqx",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tcc",
+      "hash": "a2y67xfsdzs6cxenz2eaatic4wkfdzqe",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     }
+    ],
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "canmejb2pta2czwubcno3wmidg7mmwno",
+    "instructions": [
+     "# spack",
+     "env-set \"PATH\" \"${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
+     "env-set \"SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-set \"CONFIG_SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-append \"MAKEFLAGS\" \"SHELL=${dep:dash-boot}/bin/sh\" \" \"",
+     "env-set \"SOURCE_DATE_EPOCH\" \"0\"",
+     "env-set \"HOME\" \"${stage}\"",
+     "env-set \"TMPDIR\" \"${stage}\"",
+     "env-set \"TERM\" \"dumb\"",
+     "env-set \"LC_ALL\" \"C\"",
+     "unpack \"a32032bab36208509466654df12f507600dfe0313feebbcd218c32a70bf72a16\" \"${src}\"",
+     "cwd \"${src}\"",
+     "# build_systems/bootstrap.py patch",
+     "run \"${dep:patch-shebangs}/bin/patch-shebangs\" \"${dep:dash-boot}/bin/sh\" \"${src}\"",
+     "# build_systems/bootstrap.py edit",
+     "install \"${file:96e88011e0720ce4c23c5577532835a25d48793892d21f664c63b7f720a1f464}\" \"Makefile\"",
+     "# build_systems/bootstrap.py make",
+     "run \"${dep:gmake-boot}/bin/make\" \"-j1\" \"SHELL=${dep:dash-boot}/bin/sh\" \"-f\" \"Makefile\" \"PREFIX=${prefix}\"",
+     "run \"${dep:gmake-boot}/bin/make\" \"-j1\" \"SHELL=${dep:dash-boot}/bin/sh\" \"-f\" \"Makefile\" \"PREFIX=${prefix}\" \"install\"",
+     "# build_systems/bootstrap.py finalize",
+     "cwd \"${prefix}\"",
+     "run \"${dep:dash-boot}/bin/sh\" \"-c\" \"rm -f lib/*.la lib64/*.la\"",
+     "cwd \"${src}\"",
+     "run \"${dep:coreutils-boot}/bin/chmod\" \"-R\" \"u=rwX,go=rX\" \"${prefix}\"",
+     "# spack",
+     "check-not-empty \"${prefix}\""
+    ],
+    "sources": [
+     {
+      "sha256": "a32032bab36208509466654df12f507600dfe0313feebbcd218c32a70bf72a16",
+      "url": "https://mirrors.kernel.org/gnu/grep/grep-2.4.tar.gz"
+     },
+     {
+      "sha256": "96e88011e0720ce4c23c5577532835a25d48793892d21f664c63b7f720a1f464",
+      "path": "packages/grep_boot/files/Makefile"
+     }
+    ]
+   },
+   {
+    "name": "gzip-boot",
+    "version": "1.2.4",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "ypkurjrcevfcbuerytvdq7cj3fs5ucwtpd36c7rdro6dev7cu42q====",
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "vd6ctf5okfobzmi4bisbybsvo2nxw3dk",
+    "seed": true
+   },
+   {
+    "name": "patch-boot",
+    "version": "2.5.9",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "dfpcbxjliltx7ezex45lmuc2ncrm5b3j4gah6lx5e75siprainiq====",
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "2xdllrujqhjybx5lymm5xszkddsc6cay",
+    "seed": true
+   },
+   {
+    "name": "patch-shebangs",
+    "version": "1.0",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "xex4kegyhvsmpmxnbdjdbp5cqd4dqltevxufhfoprb43tv56wfbq====",
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "it3imovndijdodlrljwhrvebnlcmlsng",
+    "seed": true
+   },
+   {
+    "name": "sed-boot",
+    "version": "4.0.9",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "677qu6hjkqbtgkcfjhmddt55o5jv4aelcek5cdndzp6xqvwacsoa====",
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "asxdo4polxwced5zdy5gokcdftccxopa",
+    "seed": true
+   },
+   {
+    "name": "tar-boot",
+    "version": "1.12",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "bcielhoi7szebqmh2wygsomtqpo6mui6joyooffpmsxa5qeyfypa====",
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "24jvwkd4e3fhsl7ykzmbcqdtoz63mdqx",
+    "seed": true
+   },
+   {
+    "name": "tcc",
+    "version": "0.9.27",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "insfu655gztbp2vwxqnwbh3vxmg2xgft7fzmufetaa746qx4ztqq====",
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "a2y67xfsdzs6cxenz2eaatic4wkfdzqe",
+    "seed": true
+   },
+   {
+    "name": "gawk-boot",
+    "version": "3.0.4",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "t6mj7uapqljatoog6dme4cc4ohbjyv3i2tw7kgngqgbtnq7nczfa====",
+    "dependencies": [
+     {
+      "name": "bzip2-boot",
+      "hash": "gsmiv2rvzjvnoao4etacgw6veg5svzi4",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "coreutils-boot",
+      "hash": "jqi5pysanif6mobshwxproy6tm5nhrsm",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "dash-boot",
+      "hash": "emn63445n3s7dhqbypagrfcgjmsqdalu",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake-boot",
+      "hash": "qh34kb2e7p5j2ngevonsmmut7l2hfra5",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "grep-boot",
+      "hash": "canmejb2pta2czwubcno3wmidg7mmwno",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gzip-boot",
+      "hash": "vd6ctf5okfobzmi4bisbybsvo2nxw3dk",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-boot",
+      "hash": "2xdllrujqhjybx5lymm5xszkddsc6cay",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-shebangs",
+      "hash": "it3imovndijdodlrljwhrvebnlcmlsng",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "sed-boot",
+      "hash": "asxdo4polxwced5zdy5gokcdftccxopa",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tar-boot",
+      "hash": "24jvwkd4e3fhsl7ykzmbcqdtoz63mdqx",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tcc",
+      "hash": "a2y67xfsdzs6cxenz2eaatic4wkfdzqe",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     }
+    ],
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "k6i46tk3357eqy7mv6qkihnn423dlhzi",
+    "instructions": [
+     "# spack",
+     "env-set \"PATH\" \"${dep:grep-boot}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
+     "env-set \"SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-set \"CONFIG_SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-append \"MAKEFLAGS\" \"SHELL=${dep:dash-boot}/bin/sh\" \" \"",
+     "env-set \"SOURCE_DATE_EPOCH\" \"0\"",
+     "env-set \"HOME\" \"${stage}\"",
+     "env-set \"TMPDIR\" \"${stage}\"",
+     "env-set \"TERM\" \"dumb\"",
+     "env-set \"LC_ALL\" \"C\"",
+     "unpack \"5cc35def1ff4375a8b9a98c2ff79e95e80987d24f0d42fdbb7b7039b3ddb3fb0\" \"${src}\"",
+     "cwd \"${src}\"",
+     "# build_systems/bootstrap.py patch",
+     "run \"${dep:patch-shebangs}/bin/patch-shebangs\" \"${dep:dash-boot}/bin/sh\" \"${src}\"",
+     "# build_systems/bootstrap.py edit",
+     "install \"${file:a25113f4cf5c27a81422b5ea3c61de2c1db4d9857c884dfb2c75288fb7d956d8}\" \"Makefile\"",
+     "# build_systems/bootstrap.py replace_bin_sh",
+     "replace \"/bin/sh\" \"${dep:dash-boot}/bin/sh\" \"builtin.c\" \"io.c\"",
+     "# build_systems/bootstrap.py make",
+     "run \"${dep:gmake-boot}/bin/make\" \"-j1\" \"SHELL=${dep:dash-boot}/bin/sh\" \"-f\" \"Makefile\" \"PREFIX=${prefix}\"",
+     "run \"${dep:gmake-boot}/bin/make\" \"-j1\" \"SHELL=${dep:dash-boot}/bin/sh\" \"-f\" \"Makefile\" \"PREFIX=${prefix}\" \"install\"",
+     "# build_systems/bootstrap.py finalize",
+     "cwd \"${prefix}\"",
+     "run \"${dep:dash-boot}/bin/sh\" \"-c\" \"rm -f lib/*.la lib64/*.la\"",
+     "cwd \"${src}\"",
+     "run \"${dep:coreutils-boot}/bin/chmod\" \"-R\" \"u=rwX,go=rX\" \"${prefix}\"",
+     "# spack",
+     "check-not-empty \"${prefix}\""
+    ],
+    "sources": [
+     {
+      "sha256": "5cc35def1ff4375a8b9a98c2ff79e95e80987d24f0d42fdbb7b7039b3ddb3fb0",
+      "url": "https://mirrors.kernel.org/gnu/gawk/gawk-3.0.4.tar.gz"
+     },
+     {
+      "sha256": "a25113f4cf5c27a81422b5ea3c61de2c1db4d9857c884dfb2c75288fb7d956d8",
+      "path": "packages/gawk_boot/files/Makefile"
+     }
+    ]
+   },
+   {
+    "name": "gmake",
+    "version": "4.4.1",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "czy3bmk3em7jzbegnmvr6y44mwbm7ubvgbxnw6guz4tipocdsoka====",
+    "dependencies": [
+     {
+      "name": "bzip2-boot",
+      "hash": "gsmiv2rvzjvnoao4etacgw6veg5svzi4",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "coreutils-boot",
+      "hash": "jqi5pysanif6mobshwxproy6tm5nhrsm",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "dash-boot",
+      "hash": "emn63445n3s7dhqbypagrfcgjmsqdalu",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gawk-boot",
+      "hash": "k6i46tk3357eqy7mv6qkihnn423dlhzi",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake-boot",
+      "hash": "qh34kb2e7p5j2ngevonsmmut7l2hfra5",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "grep-boot",
+      "hash": "canmejb2pta2czwubcno3wmidg7mmwno",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gzip-boot",
+      "hash": "vd6ctf5okfobzmi4bisbybsvo2nxw3dk",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-boot",
+      "hash": "2xdllrujqhjybx5lymm5xszkddsc6cay",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-shebangs",
+      "hash": "it3imovndijdodlrljwhrvebnlcmlsng",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "sed-boot",
+      "hash": "asxdo4polxwced5zdy5gokcdftccxopa",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tar-boot",
+      "hash": "24jvwkd4e3fhsl7ykzmbcqdtoz63mdqx",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tcc",
+      "hash": "a2y67xfsdzs6cxenz2eaatic4wkfdzqe",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     }
+    ],
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "qnsmb5n6qfbkbezj7git2v4ze2f3qh4h",
+    "instructions": [
+     "# spack",
+     "env-set \"PATH\" \"${dep:gawk-boot}/bin:${dep:grep-boot}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
+     "env-set \"SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-set \"CONFIG_SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-append \"MAKEFLAGS\" \"SHELL=${dep:dash-boot}/bin/sh\" \" \"",
+     "env-set \"SOURCE_DATE_EPOCH\" \"0\"",
+     "env-set \"HOME\" \"${stage}\"",
+     "env-set \"TMPDIR\" \"${stage}\"",
+     "env-set \"TERM\" \"dumb\"",
+     "env-set \"LC_ALL\" \"C\"",
+     "unpack \"dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3\" \"${src}\"",
+     "cwd \"${src}\"",
+     "# build_systems/bootstrap.py patch",
+     "run \"${dep:patch-shebangs}/bin/patch-shebangs\" \"${dep:dash-boot}/bin/sh\" \"${src}\"",
+     "# build_systems/bootstrap.py configure",
+     "run \"${dep:dash-boot}/bin/sh\" \"./configure\" \"--prefix=${prefix}\" \"--disable-dependency-tracking\" \"CONFIG_SHELL=${dep:dash-boot}/bin/sh\" \"SHELL=${dep:dash-boot}/bin/sh\" \"CC=tcc\" \"LD=tcc\" \"CFLAGS=-O2\" \"AR=tcc -ar\" \"ARFLAGS=cr\" \"--build=aarch64-unknown-linux-musl\" \"--host=aarch64-unknown-linux-musl\" \"--disable-nls\" \"--without-guile\" \"--disable-load\"",
+     "# gmake/package.py build",
+     "filter \"^AR=[^\\n]*\" \"AR='tcc -ar'\" \"build.cfg\"",
+     "filter \"^ARFLAGS=[^\\n]*\" \"ARFLAGS='cr'\" \"build.cfg\"",
+     "run \"${dep:dash-boot}/bin/sh\" \"./build.sh\"",
+     "# gmake/package.py install",
+     "mkdirp \"${prefix}/bin\"",
+     "install \"make\" \"${prefix}/bin/make\"",
+     "symlink \"make\" \"${prefix}/bin/gmake\"",
+     "# build_systems/bootstrap.py finalize",
+     "cwd \"${prefix}\"",
+     "run \"${dep:dash-boot}/bin/sh\" \"-c\" \"rm -f lib/*.la lib64/*.la\"",
+     "cwd \"${src}\"",
+     "run \"${dep:coreutils-boot}/bin/chmod\" \"-R\" \"u=rwX,go=rX\" \"${prefix}\"",
+     "# spack",
+     "check-not-empty \"${prefix}\""
+    ],
+    "sources": [
+     {
+      "sha256": "dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3",
+      "url": "https://ftpmirror.gnu.org/make/make-4.4.1.tar.gz"
+     }
+    ]
+   },
+   {
+    "name": "m4",
+    "version": "1.4.7",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "h6juctqddkl3ahxjv37ufvxxiadgbyrraddptew7p5jyrcmpedka====",
+    "dependencies": [
+     {
+      "name": "bzip2-boot",
+      "hash": "gsmiv2rvzjvnoao4etacgw6veg5svzi4",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "coreutils-boot",
+      "hash": "jqi5pysanif6mobshwxproy6tm5nhrsm",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "dash-boot",
+      "hash": "emn63445n3s7dhqbypagrfcgjmsqdalu",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake-boot",
+      "hash": "qh34kb2e7p5j2ngevonsmmut7l2hfra5",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "grep-boot",
+      "hash": "canmejb2pta2czwubcno3wmidg7mmwno",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gzip-boot",
+      "hash": "vd6ctf5okfobzmi4bisbybsvo2nxw3dk",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-boot",
+      "hash": "2xdllrujqhjybx5lymm5xszkddsc6cay",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-shebangs",
+      "hash": "it3imovndijdodlrljwhrvebnlcmlsng",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "sed-boot",
+      "hash": "asxdo4polxwced5zdy5gokcdftccxopa",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tar-boot",
+      "hash": "24jvwkd4e3fhsl7ykzmbcqdtoz63mdqx",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tcc",
+      "hash": "a2y67xfsdzs6cxenz2eaatic4wkfdzqe",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     }
+    ],
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "tlbt2irqwulxodjr5ao5exnsav6wuzls",
+    "instructions": [
+     "# spack",
+     "env-set \"PATH\" \"${dep:grep-boot}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
+     "env-set \"SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-set \"CONFIG_SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-append \"MAKEFLAGS\" \"SHELL=${dep:dash-boot}/bin/sh\" \" \"",
+     "env-set \"SOURCE_DATE_EPOCH\" \"0\"",
+     "env-set \"HOME\" \"${stage}\"",
+     "env-set \"TMPDIR\" \"${stage}\"",
+     "env-set \"TERM\" \"dumb\"",
+     "env-set \"LC_ALL\" \"C\"",
+     "unpack \"a88f3ddaa7c89cf4c34284385be41ca85e9135369c333fdfa232f3bf48223213\" \"${src}\"",
+     "cwd \"${src}\"",
+     "# build_systems/bootstrap.py patch",
+     "run \"${dep:patch-shebangs}/bin/patch-shebangs\" \"${dep:dash-boot}/bin/sh\" \"${src}\"",
+     "# build_systems/bootstrap.py edit",
+     "install \"${file:d0f16c0886c7df0576af3df1a13f255b73692226858429091a9502c0e3925664}\" \"Makefile\"",
+     "# build_systems/bootstrap.py make",
+     "run \"${dep:gmake-boot}/bin/make\" \"-j1\" \"SHELL=${dep:dash-boot}/bin/sh\" \"-f\" \"Makefile\" \"PREFIX=${prefix}\"",
+     "run \"${dep:gmake-boot}/bin/make\" \"-j1\" \"SHELL=${dep:dash-boot}/bin/sh\" \"-f\" \"Makefile\" \"PREFIX=${prefix}\" \"install\"",
+     "# build_systems/bootstrap.py finalize",
+     "cwd \"${prefix}\"",
+     "run \"${dep:dash-boot}/bin/sh\" \"-c\" \"rm -f lib/*.la lib64/*.la\"",
+     "cwd \"${src}\"",
+     "run \"${dep:coreutils-boot}/bin/chmod\" \"-R\" \"u=rwX,go=rX\" \"${prefix}\"",
+     "# spack",
+     "check-not-empty \"${prefix}\""
+    ],
+    "sources": [
+     {
+      "sha256": "a88f3ddaa7c89cf4c34284385be41ca85e9135369c333fdfa232f3bf48223213",
+      "url": "https://mirrors.kernel.org/gnu/m4/m4-1.4.7.tar.bz2"
+     },
+     {
+      "sha256": "d0f16c0886c7df0576af3df1a13f255b73692226858429091a9502c0e3925664",
+      "path": "packages/m4/files/Makefile"
+     }
+    ]
+   },
+   {
+    "name": "findutils",
+    "version": "4.2.33",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "cuvb7dsxs3idn6dyxwglav5e6diglrvlldcvnixkjn6qgg7fgkga====",
+    "dependencies": [
+     {
+      "name": "bzip2-boot",
+      "hash": "gsmiv2rvzjvnoao4etacgw6veg5svzi4",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "coreutils-boot",
+      "hash": "jqi5pysanif6mobshwxproy6tm5nhrsm",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "dash-boot",
+      "hash": "emn63445n3s7dhqbypagrfcgjmsqdalu",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake-boot",
+      "hash": "qh34kb2e7p5j2ngevonsmmut7l2hfra5",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "grep-boot",
+      "hash": "canmejb2pta2czwubcno3wmidg7mmwno",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gzip-boot",
+      "hash": "vd6ctf5okfobzmi4bisbybsvo2nxw3dk",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-boot",
+      "hash": "2xdllrujqhjybx5lymm5xszkddsc6cay",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-shebangs",
+      "hash": "it3imovndijdodlrljwhrvebnlcmlsng",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "sed-boot",
+      "hash": "asxdo4polxwced5zdy5gokcdftccxopa",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tar-boot",
+      "hash": "24jvwkd4e3fhsl7ykzmbcqdtoz63mdqx",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tcc",
+      "hash": "a2y67xfsdzs6cxenz2eaatic4wkfdzqe",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     }
+    ],
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "vphjhnb5n5yrglv3ldumloeaazdndxie",
+    "instructions": [
+     "# spack",
+     "env-set \"PATH\" \"${dep:grep-boot}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
+     "env-set \"SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-set \"CONFIG_SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-append \"MAKEFLAGS\" \"SHELL=${dep:dash-boot}/bin/sh\" \" \"",
+     "env-set \"SOURCE_DATE_EPOCH\" \"0\"",
+     "env-set \"HOME\" \"${stage}\"",
+     "env-set \"TMPDIR\" \"${stage}\"",
+     "env-set \"TERM\" \"dumb\"",
+     "env-set \"LC_ALL\" \"C\"",
+     "unpack \"813cd9405aceec5cfecbe96400d01e90ddad7b512d3034487176ce5258ab0f78\" \"${src}\"",
+     "cwd \"${src}\"",
+     "# build_systems/bootstrap.py patch",
+     "run \"${dep:patch-shebangs}/bin/patch-shebangs\" \"${dep:dash-boot}/bin/sh\" \"${src}\"",
+     "# build_systems/bootstrap.py configure",
+     "run \"${dep:dash-boot}/bin/sh\" \"./configure\" \"--prefix=${prefix}\" \"--disable-dependency-tracking\" \"CONFIG_SHELL=${dep:dash-boot}/bin/sh\" \"SHELL=${dep:dash-boot}/bin/sh\" \"CC=tcc\" \"LD=tcc\" \"CFLAGS=-O2\" \"CPPFLAGS=-D__UCLIBC__\" \"--build=aarch64-unknown-linux-gnu\" \"--host=aarch64-unknown-linux-gnu\" \"--disable-nls\"",
+     "# build_systems/bootstrap.py make",
+     "run \"${dep:gmake-boot}/bin/make\" \"-j1\" \"SHELL=${dep:dash-boot}/bin/sh\" \"MAKEINFO=true\" \"AR=tcc -ar\" \"ARFLAGS=rc\"",
+     "run \"${dep:gmake-boot}/bin/make\" \"-j1\" \"SHELL=${dep:dash-boot}/bin/sh\" \"install\" \"MAKEINFO=true\" \"AR=tcc -ar\" \"ARFLAGS=rc\"",
+     "# build_systems/bootstrap.py finalize",
+     "cwd \"${prefix}\"",
+     "run \"${dep:dash-boot}/bin/sh\" \"-c\" \"rm -f lib/*.la lib64/*.la\"",
+     "cwd \"${src}\"",
+     "run \"${dep:coreutils-boot}/bin/chmod\" \"-R\" \"u=rwX,go=rX\" \"${prefix}\"",
+     "# spack",
+     "check-not-empty \"${prefix}\""
+    ],
+    "sources": [
+     {
+      "sha256": "813cd9405aceec5cfecbe96400d01e90ddad7b512d3034487176ce5258ab0f78",
+      "url": "https://mirrors.kernel.org/gnu/findutils/findutils-4.2.33.tar.gz"
+     }
+    ]
+   },
+   {
+    "name": "gmp",
+    "version": "4.3.2",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "qrx2f3hteuwmpbla5er66cawbx6vurch7fxf5oqhe6v4wkfnvgla====",
+    "dependencies": [
+     {
+      "name": "binutils-boot0",
+      "hash": "gzmtasxoibj7odcuooduph355hyodtu4",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "bzip2-boot",
+      "hash": "gsmiv2rvzjvnoao4etacgw6veg5svzi4",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "coreutils-boot",
+      "hash": "jqi5pysanif6mobshwxproy6tm5nhrsm",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "dash-boot",
+      "hash": "emn63445n3s7dhqbypagrfcgjmsqdalu",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "diffutils",
+      "hash": "too32dxffzyu6oecblkuygwmhnnjb5wt",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gawk-boot",
+      "hash": "k6i46tk3357eqy7mv6qkihnn423dlhzi",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake",
+      "hash": "qnsmb5n6qfbkbezj7git2v4ze2f3qh4h",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake-boot",
+      "hash": "qh34kb2e7p5j2ngevonsmmut7l2hfra5",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "grep-boot",
+      "hash": "canmejb2pta2czwubcno3wmidg7mmwno",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gzip-boot",
+      "hash": "vd6ctf5okfobzmi4bisbybsvo2nxw3dk",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "m4",
+      "hash": "tlbt2irqwulxodjr5ao5exnsav6wuzls",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-boot",
+      "hash": "2xdllrujqhjybx5lymm5xszkddsc6cay",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-shebangs",
+      "hash": "it3imovndijdodlrljwhrvebnlcmlsng",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "sed-boot",
+      "hash": "asxdo4polxwced5zdy5gokcdftccxopa",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tar-boot",
+      "hash": "24jvwkd4e3fhsl7ykzmbcqdtoz63mdqx",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tcc",
+      "hash": "a2y67xfsdzs6cxenz2eaatic4wkfdzqe",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     }
+    ],
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "7nvi3bkgsjjgijc75pn3imqkmcsfwxmj",
+    "instructions": [
+     "# spack",
+     "env-set \"PATH\" \"${dep:binutils-boot0}/bin:${dep:diffutils}/bin:${dep:gawk-boot}/bin:${dep:gmake}/bin:${dep:grep-boot}/bin:${dep:m4}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
+     "env-set \"SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-set \"CONFIG_SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-append \"MAKEFLAGS\" \"SHELL=${dep:dash-boot}/bin/sh\" \" \"",
+     "env-set \"SOURCE_DATE_EPOCH\" \"0\"",
+     "env-set \"HOME\" \"${stage}\"",
+     "env-set \"TMPDIR\" \"${stage}\"",
+     "env-set \"TERM\" \"dumb\"",
+     "env-set \"LC_ALL\" \"C\"",
+     "unpack \"7be3ad1641b99b17f6a8be6a976f1f954e997c41e919ad7e0c418fe848c13c97\" \"${src}\"",
+     "cwd \"${src}\"",
+     "# build_systems/bootstrap.py patch",
+     "run \"${dep:patch-shebangs}/bin/patch-shebangs\" \"${dep:dash-boot}/bin/sh\" \"${src}\"",
+     "# build_systems/bootstrap.py configure",
+     "run \"${dep:dash-boot}/bin/sh\" \"./configure\" \"--prefix=${prefix}\" \"--disable-dependency-tracking\" \"CONFIG_SHELL=${dep:dash-boot}/bin/sh\" \"SHELL=${dep:dash-boot}/bin/sh\" \"CC=tcc\" \"CFLAGS=-DHAVE_ALLOCA_H\" \"--build=none-unknown-linux-gnu\" \"--host=none-unknown-linux-gnu\" \"--enable-static\" \"--disable-shared\"",
+     "# build_systems/bootstrap.py make",
+     "run \"${dep:gmake}/bin/make\" \"-j${jobs}\" \"SHELL=${dep:dash-boot}/bin/sh\"",
+     "run \"${dep:gmake}/bin/make\" \"-j${jobs}\" \"SHELL=${dep:dash-boot}/bin/sh\" \"install\"",
+     "# build_systems/bootstrap.py finalize",
+     "cwd \"${prefix}\"",
+     "run \"${dep:dash-boot}/bin/sh\" \"-c\" \"rm -f lib/*.la lib64/*.la\"",
+     "cwd \"${src}\"",
+     "run \"${dep:coreutils-boot}/bin/chmod\" \"-R\" \"u=rwX,go=rX\" \"${prefix}\"",
+     "# spack",
+     "check-not-empty \"${prefix}\""
+    ],
+    "sources": [
+     {
+      "sha256": "7be3ad1641b99b17f6a8be6a976f1f954e997c41e919ad7e0c418fe848c13c97",
+      "url": "https://ftpmirror.gnu.org/gmp/gmp-4.3.2.tar.gz"
+     }
+    ]
+   },
+   {
+    "name": "mpc",
+    "version": "1.0.3",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "t4kbpx7f5sz4a3ztkb22ai2yivaihl752tgjkwzfznlxuznljl7q====",
+    "dependencies": [
+     {
+      "name": "binutils-boot0",
+      "hash": "gzmtasxoibj7odcuooduph355hyodtu4",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "bzip2-boot",
+      "hash": "gsmiv2rvzjvnoao4etacgw6veg5svzi4",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "coreutils-boot",
+      "hash": "jqi5pysanif6mobshwxproy6tm5nhrsm",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "dash-boot",
+      "hash": "emn63445n3s7dhqbypagrfcgjmsqdalu",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "diffutils",
+      "hash": "too32dxffzyu6oecblkuygwmhnnjb5wt",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gawk-boot",
+      "hash": "k6i46tk3357eqy7mv6qkihnn423dlhzi",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake",
+      "hash": "qnsmb5n6qfbkbezj7git2v4ze2f3qh4h",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake-boot",
+      "hash": "qh34kb2e7p5j2ngevonsmmut7l2hfra5",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmp",
+      "hash": "7nvi3bkgsjjgijc75pn3imqkmcsfwxmj",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "grep-boot",
+      "hash": "canmejb2pta2czwubcno3wmidg7mmwno",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gzip-boot",
+      "hash": "vd6ctf5okfobzmi4bisbybsvo2nxw3dk",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "mpfr",
+      "hash": "otqqqzc54j7dfcmts53l4gfjdizvc444",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-boot",
+      "hash": "2xdllrujqhjybx5lymm5xszkddsc6cay",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-shebangs",
+      "hash": "it3imovndijdodlrljwhrvebnlcmlsng",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "sed-boot",
+      "hash": "asxdo4polxwced5zdy5gokcdftccxopa",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tar-boot",
+      "hash": "24jvwkd4e3fhsl7ykzmbcqdtoz63mdqx",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tcc",
+      "hash": "a2y67xfsdzs6cxenz2eaatic4wkfdzqe",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     }
+    ],
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "gcuyuq6nrzkifwcdcdvnzhvxxiw2bz7k",
+    "instructions": [
+     "# spack",
+     "env-set \"PATH\" \"${dep:binutils-boot0}/bin:${dep:diffutils}/bin:${dep:gawk-boot}/bin:${dep:gmake}/bin:${dep:gmp}/bin:${dep:grep-boot}/bin:${dep:mpfr}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
+     "env-set \"SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-set \"CONFIG_SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-append \"MAKEFLAGS\" \"SHELL=${dep:dash-boot}/bin/sh\" \" \"",
+     "env-set \"SOURCE_DATE_EPOCH\" \"0\"",
+     "env-set \"HOME\" \"${stage}\"",
+     "env-set \"TMPDIR\" \"${stage}\"",
+     "env-set \"TERM\" \"dumb\"",
+     "env-set \"LC_ALL\" \"C\"",
+     "unpack \"617decc6ea09889fb08ede330917a00b16809b8db88c29c31bfbb49cbf88ecc3\" \"${src}\"",
+     "cwd \"${src}\"",
+     "# build_systems/bootstrap.py patch",
+     "run \"${dep:patch-shebangs}/bin/patch-shebangs\" \"${dep:dash-boot}/bin/sh\" \"${src}\"",
+     "# build_systems/bootstrap.py configure",
+     "run \"${dep:dash-boot}/bin/sh\" \"./configure\" \"--prefix=${prefix}\" \"--disable-dependency-tracking\" \"CONFIG_SHELL=${dep:dash-boot}/bin/sh\" \"SHELL=${dep:dash-boot}/bin/sh\" \"CC=tcc\" \"CFLAGS=-DHAVE_ALLOCA_H\" \"--build=aarch64-unknown-linux-gnu\" \"--host=aarch64-unknown-linux-gnu\" \"--with-gmp=${dep:gmp}\" \"--with-mpfr=${dep:mpfr}\" \"--enable-static\" \"--disable-shared\"",
+     "# build_systems/bootstrap.py make",
+     "run \"${dep:gmake}/bin/make\" \"-j${jobs}\" \"SHELL=${dep:dash-boot}/bin/sh\"",
+     "run \"${dep:gmake}/bin/make\" \"-j${jobs}\" \"SHELL=${dep:dash-boot}/bin/sh\" \"install\"",
+     "# build_systems/bootstrap.py finalize",
+     "cwd \"${prefix}\"",
+     "run \"${dep:dash-boot}/bin/sh\" \"-c\" \"rm -f lib/*.la lib64/*.la\"",
+     "cwd \"${src}\"",
+     "run \"${dep:coreutils-boot}/bin/chmod\" \"-R\" \"u=rwX,go=rX\" \"${prefix}\"",
+     "# spack",
+     "check-not-empty \"${prefix}\""
+    ],
+    "sources": [
+     {
+      "sha256": "617decc6ea09889fb08ede330917a00b16809b8db88c29c31bfbb49cbf88ecc3",
+      "url": "https://ftpmirror.gnu.org/mpc/mpc-1.0.3.tar.gz"
+     }
+    ]
+   },
+   {
+    "name": "mpfr",
+    "version": "2.4.2",
+    "arch": {
+     "platform": "linux",
+     "platform_os": "bootstrap",
+     "target": "aarch64"
+    },
+    "namespace": "bootstrap",
+    "parameters": {
+     "build_system": "generic",
+     "cflags": [],
+     "cppflags": [],
+     "cxxflags": [],
+     "fflags": [],
+     "hipflags": [],
+     "ldflags": [],
+     "ldlibs": []
+    },
+    "package_hash": "tbdl6lem4vtsdvuiamsl3uq43zrtis7idegz5znfist25ivtmemq====",
+    "dependencies": [
+     {
+      "name": "binutils-boot0",
+      "hash": "gzmtasxoibj7odcuooduph355hyodtu4",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "bzip2-boot",
+      "hash": "gsmiv2rvzjvnoao4etacgw6veg5svzi4",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "coreutils-boot",
+      "hash": "jqi5pysanif6mobshwxproy6tm5nhrsm",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "dash-boot",
+      "hash": "emn63445n3s7dhqbypagrfcgjmsqdalu",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "diffutils",
+      "hash": "too32dxffzyu6oecblkuygwmhnnjb5wt",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gawk-boot",
+      "hash": "k6i46tk3357eqy7mv6qkihnn423dlhzi",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake",
+      "hash": "qnsmb5n6qfbkbezj7git2v4ze2f3qh4h",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmake-boot",
+      "hash": "qh34kb2e7p5j2ngevonsmmut7l2hfra5",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gmp",
+      "hash": "7nvi3bkgsjjgijc75pn3imqkmcsfwxmj",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "grep-boot",
+      "hash": "canmejb2pta2czwubcno3wmidg7mmwno",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "gzip-boot",
+      "hash": "vd6ctf5okfobzmi4bisbybsvo2nxw3dk",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-boot",
+      "hash": "2xdllrujqhjybx5lymm5xszkddsc6cay",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "patch-shebangs",
+      "hash": "it3imovndijdodlrljwhrvebnlcmlsng",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "sed-boot",
+      "hash": "asxdo4polxwced5zdy5gokcdftccxopa",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tar-boot",
+      "hash": "24jvwkd4e3fhsl7ykzmbcqdtoz63mdqx",
+      "parameters": {
+       "deptypes": [
+        "build"
+       ],
+       "virtuals": []
+      }
+     },
+     {
+      "name": "tcc",
+      "hash": "a2y67xfsdzs6cxenz2eaatic4wkfdzqe",
+      "parameters": {
+       "deptypes": [
+        "build",
+        "link"
+       ],
+       "virtuals": []
+      }
+     }
+    ],
+    "annotations": {
+     "original_specfile_version": 6
+    },
+    "hash": "otqqqzc54j7dfcmts53l4gfjdizvc444",
+    "instructions": [
+     "# spack",
+     "env-set \"PATH\" \"${dep:binutils-boot0}/bin:${dep:diffutils}/bin:${dep:gawk-boot}/bin:${dep:gmake}/bin:${dep:gmp}/bin:${dep:grep-boot}/bin:${dep:dash-boot}/bin:${dep:coreutils-boot}/bin:${dep:bzip2-boot}/bin:${dep:sed-boot}/bin:${dep:tar-boot}/bin:${dep:gzip-boot}/bin:${dep:patch-boot}/bin:${dep:gmake-boot}/bin:${dep:patch-shebangs}/bin:${dep:tcc}/bin\"",
+     "env-set \"SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-set \"CONFIG_SHELL\" \"${dep:dash-boot}/bin/sh\"",
+     "env-append \"MAKEFLAGS\" \"SHELL=${dep:dash-boot}/bin/sh\" \" \"",
+     "env-set \"SOURCE_DATE_EPOCH\" \"0\"",
+     "env-set \"HOME\" \"${stage}\"",
+     "env-set \"TMPDIR\" \"${stage}\"",
+     "env-set \"TERM\" \"dumb\"",
+     "env-set \"LC_ALL\" \"C\"",
+     "unpack \"246d7e184048b1fc48d3696dd302c9774e24e921204221540745e5464022b637\" \"${src}\"",
+     "cwd \"${src}\"",
+     "# build_systems/bootstrap.py patch",
+     "run \"${dep:patch-shebangs}/bin/patch-shebangs\" \"${dep:dash-boot}/bin/sh\" \"${src}\"",
+     "# build_systems/bootstrap.py configure",
+     "run \"${dep:dash-boot}/bin/sh\" \"./configure\" \"--prefix=${prefix}\" \"--disable-dependency-tracking\" \"CONFIG_SHELL=${dep:dash-boot}/bin/sh\" \"SHELL=${dep:dash-boot}/bin/sh\" \"CC=tcc\" \"CFLAGS=-DHAVE_ALLOCA_H\" \"--build=aarch64-unknown-linux-gnu\" \"--host=aarch64-unknown-linux-gnu\" \"--with-gmp=${dep:gmp}\" \"--enable-static\" \"--disable-shared\"",
+     "# build_systems/bootstrap.py make",
+     "run \"${dep:gmake}/bin/make\" \"-j${jobs}\" \"SHELL=${dep:dash-boot}/bin/sh\"",
+     "run \"${dep:gmake}/bin/make\" \"-j${jobs}\" \"SHELL=${dep:dash-boot}/bin/sh\" \"install\"",
+     "# build_systems/bootstrap.py finalize",
+     "cwd \"${prefix}\"",
+     "run \"${dep:dash-boot}/bin/sh\" \"-c\" \"rm -f lib/*.la lib64/*.la\"",
+     "cwd \"${src}\"",
+     "run \"${dep:coreutils-boot}/bin/chmod\" \"-R\" \"u=rwX,go=rX\" \"${prefix}\"",
+     "# spack",
+     "check-not-empty \"${prefix}\""
+    ],
+    "sources": [
+     {
+      "sha256": "246d7e184048b1fc48d3696dd302c9774e24e921204221540745e5464022b637",
+      "url": "https://ftpmirror.gnu.org/mpfr/mpfr-2.4.2.tar.gz"
+     }
+    ]
+   }
+  ]
+ }
+}

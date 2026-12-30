@@ -1,0 +1,4 @@
+#!/bin/sh
+# Spack with the configuration of this repository. SPACK is the path to Spack itself.
+root=$(cd "$(dirname "$0")/.." && pwd)
+exec "${SPACK:-$HOME/spack/bin/spack}" -C "$root/config" "$@"

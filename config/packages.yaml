@@ -1,0 +1,6 @@
+# Nothing from the host: this removes the externals and preferences of all other scopes
+packages::
+  all:
+    permissions:
+      read: world
+      write: user

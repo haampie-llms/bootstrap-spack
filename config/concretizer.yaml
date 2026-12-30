@@ -1,0 +1,6 @@
+# Specs are generated for all targets on any machine
+concretizer:
+  reuse: false
+  targets:
+    host_compatible: false
+    granularity: generic
