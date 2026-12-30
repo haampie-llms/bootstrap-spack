@@ -19,3 +19,8 @@ class Glibc(GlibcBoot):
             "sysdeps/unix/sysv/linux/paths.h",
             "libio/oldiopopen.c",
         )
+        # On x86_64, glibc replaces this path of the dynamic linker with ones in lib64 and libx32.
+        # It does not recognize the line with quotes. Also, dash does not support $"text".
+        ldd = join_path("elf", "ldd.bash.in")
+        filter_file(r"^RTLDLIST=@RTLD@$", 'RTLDLIST="@RTLD@"', ldd)
+        filter_file(r'\$"', '"', ldd)
