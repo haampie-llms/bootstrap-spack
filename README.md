@@ -23,7 +23,8 @@ Spack evaluates the recipes of a concrete spec into a list of instructions, and 
 bin/spack lower generate --target aarch64 -o specs/gcc-aarch64.json gcc
 bin/spack lower mirror specs/gcc-aarch64.json mirror
 
-# Build the seeds, from a clean checkout of shpack that has its distfiles
+# Build the seeds, from a clean checkout of shpack that has its distfiles. The m2-tcc_cc branch of
+# https://github.com/haampie-llms/shpack has no generated compiler output in it.
 bin/spack -c config:install_tree:root:STORE lower seeds specs/gcc-aarch64.json SHPACK
 (cd SHPACK/seed && ./bootstrap-seeds/POSIX/AArch64/kaem-optional-seed kaem.aarch64)
 
