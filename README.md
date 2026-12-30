@@ -23,7 +23,7 @@ Spack evaluates the recipes of a concrete spec into a list of instructions, and 
 To install with Spack, on Linux:
 
 ```sh
-spack -C config -c config:install_tree:root:STORE install specs/gcc-aarch64.json
+spack -C config -c config:install_tree:root:/spack install specs/gcc-aarch64.json
 ```
 
 To install without Spack, only the sources are needed, which can be downloaded on another machine:
@@ -44,9 +44,10 @@ env -i REPO=$repo MIRROR=$mirror STORE=$store STAGE=$stage JOBS=8 \
 ```
 
 The variables are absolute paths of this repository, the mirror, where to install, and a directory
-for builds. On x86_64, use `AMD64` and `kaem.amd64`. The build runs programs from the store only,
-and needs `/dev/null` and `/tmp` of the host. The seed exits with 0 even after an error, so look at
-the output.
+for builds. Use `/spack` as store to compare with the checksums of our builds, since files contain
+that path. On x86_64, use `AMD64` and `kaem.amd64`. The build runs programs from the store only, and
+needs `/dev/null` and `/tmp` of the host. The seed exits with 0 even after an error, so look at the
+output.
 
 `after.kaem` runs when stage0-posix has built itself. It is generated from the instructions of the
 first three packages, builds the C program with tcc, and runs that to install the rest. To continue

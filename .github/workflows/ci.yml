@@ -62,17 +62,20 @@ jobs:
           ~/spack/bin/spack spec zlib-ng
       - name: Download sources
         run: ~/spack/bin/spack -C config lower mirror "specs/gcc-$TARGET.json" mirror --package gmake
+      - name: Create the store
+        run: sudo install -d -o "$USER" /spack
       - name: Install without Spack
         run: |
           PACKAGE=gmake tests/start.sh "$TARGET"
-          store/linux-*/gmake-[0-9]*/bin/make --version
+          /spack/linux-*/gmake-[0-9]*/bin/make --version
       - name: Install with Spack, and compare
         run: |
-          mv store without-spack
+          mkdir without-spack
+          mv /spack/linux-* without-spack
           ~/spack/bin/spack -C config mirror add local "file://$PWD/mirror"
           ~/spack/bin/spack -C config lower generate -o gmake.json --target "$TARGET" gmake
-          ~/spack/bin/spack -C config -c "config:install_tree:root:$PWD/store" install ./gmake.json
-          diff -r --exclude=.spack without-spack/linux-* store/linux-*
+          ~/spack/bin/spack -C config -c "config:install_tree:root:/spack" install ./gmake.json
+          diff -r --exclude=.spack without-spack/linux-* /spack/linux-*
       - name: Logs
         if: failure()
         run: tail -n 40 stage/*.log

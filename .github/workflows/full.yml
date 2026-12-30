@@ -59,6 +59,8 @@ jobs:
         with:
           name: sources-${{ inputs.target }}
       - run: tar -xf mirror.tar && rm mirror.tar
+      - name: Create the store
+        run: sudo install -d -o "$USER" /spack
       - name: Install without Spack
         if: matrix.with == 'runtime'
         run: tests/start.sh "$TARGET"
@@ -68,16 +70,17 @@ jobs:
           git clone --filter=blob:none https://github.com/spack/spack.git ~/spack
           git -C ~/spack checkout "$SPACK_COMMIT"
           ~/spack/bin/spack -C config mirror add local "file://$PWD/mirror"
-          ~/spack/bin/spack -C config -c "config:install_tree:root:$PWD/store" \
-            -c "config:build_stage:[$PWD/stage]" install -j "$(nproc)" "./specs/gcc-$TARGET.json"
+          # Another build directory, since that should not matter
+          ~/spack/bin/spack -C config -c "config:install_tree:root:/spack" \
+            -c "config:build_stage:[$PWD/stage-spack]" install -j "$(nproc)" "./specs/gcc-$TARGET.json"
       - name: Logs
         if: failure()
-        run: tail -n 60 "$(find stage -name '*.log' -o -name 'spack-build-out.txt' | xargs ls -t | head -n 1)"
+        run: tail -n 60 "$(find stage* -name '*.log' -o -name 'spack-build-out.txt' | xargs ls -t | head -n 1)"
       - name: Test the toolchain
-        run: tests/toolchain.sh store
+        run: tests/toolchain.sh /spack
       - name: List all files
         run: |
-          tests/checksums.sh files store > files.txt
+          tests/checksums.sh files /spack > files.txt
           wc -l files.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
