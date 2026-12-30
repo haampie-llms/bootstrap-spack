@@ -2,9 +2,11 @@
 import json
 import os
 import sys
+from unittest import mock
 
 import spack.concretize
 import spack.config
+import spack.platforms
 import spack.repo
 from spack.extensions.bootstrap import specfile
 
@@ -32,7 +34,12 @@ def setup_parser(subparser):
 
 def lower(parser, args):
     if args.lower_command == "generate":
-        with spack.config.CONFIG.override("packages:all:require", [f"target={args.target}"]):
+        # On Linux, the libc of the host would be a candidate for our own glibc package
+        no_host_libc = mock.patch("spack.platforms.using_libc_compatibility", lambda: False)
+        require_target = spack.config.CONFIG.override(
+            "packages:all:require", [f"target={args.target}"]
+        )
+        with no_host_libc, require_target:
             spec = spack.concretize.concretize_one(f"{args.spec} target={args.target}")
         text = specfile.generate(spec)
         if args.output:

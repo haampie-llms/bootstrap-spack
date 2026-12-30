@@ -71,7 +71,7 @@ jobs:
           ~/spack/bin/spack -C config mirror add local "file://$PWD/mirror"
           ~/spack/bin/spack -C config lower generate -o gmake.json --target "$TARGET" gmake
           ~/spack/bin/spack -C config -c "config:install_tree:root:$PWD/store" install ./gmake.json
-          diff -r --exclude=.spack without-spack store
+          diff -r --exclude=.spack without-spack/linux-* store/linux-*
       - name: Logs
         if: failure()
         run: tail -n 40 stage/*.log
