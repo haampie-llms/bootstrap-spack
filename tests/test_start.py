@@ -6,7 +6,7 @@ import re
 import subprocess
 
 import pytest
-from conftest import ROOT, SPACK_ROOT
+from conftest import ROOT, SPACK
 from spack.extensions.bootstrap import specfile
 
 import spack.error
@@ -16,10 +16,7 @@ import spack.error
 def test_start_script_is_up_to_date(target: str, tmp_path: pathlib.Path):
     out = tmp_path / f"start-{target}.sh"
     spec = os.path.join(ROOT, "specs", f"gcc-{target}.json")
-    env = dict(os.environ, SPACK=os.path.join(SPACK_ROOT, "bin", "spack"))
-    subprocess.check_call(
-        [os.path.join(ROOT, "bin", "spack"), "lower", "start", spec, "-o", str(out)], env=env
-    )
+    subprocess.check_call([*SPACK, "lower", "start", spec, "-o", str(out)])
     with open(os.path.join(ROOT, "specs", out.name), encoding="utf-8") as f:
         assert out.read_text(encoding="utf-8") == f.read()
 

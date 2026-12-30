@@ -57,7 +57,7 @@ jobs:
           # Downloads clingo, for which Spack needs its default configuration
           ~/spack/bin/spack spec zlib-ng
       - name: Download sources
-        run: bin/spack lower mirror "specs/gcc-$TARGET.json" mirror --package gmake
+        run: ~/spack/bin/spack -C config lower mirror "specs/gcc-$TARGET.json" mirror --package gmake
       - name: Build tcc and the C program without a compiler
         run: sh "specs/start-$TARGET.sh" "$PWD/store" stage mirror
       - name: Install without Spack
@@ -68,9 +68,9 @@ jobs:
       - name: Install with Spack, and compare
         run: |
           mv store without-spack
-          bin/spack mirror add local "file://$PWD/mirror"
-          bin/spack lower generate -o gmake.json --target "$TARGET" gmake
-          bin/spack -c "config:install_tree:root:$PWD/store" install ./gmake.json
+          ~/spack/bin/spack -C config mirror add local "file://$PWD/mirror"
+          ~/spack/bin/spack -C config lower generate -o gmake.json --target "$TARGET" gmake
+          ~/spack/bin/spack -C config -c "config:install_tree:root:$PWD/store" install ./gmake.json
           diff -r --exclude=.spack without-spack store
       - name: Logs
         if: failure()

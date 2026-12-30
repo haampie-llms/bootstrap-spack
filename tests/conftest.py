@@ -11,6 +11,7 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPACK_ROOT = os.environ.get("SPACK_ROOT", os.path.expanduser("~/spack"))
+SPACK = (os.path.join(SPACK_ROOT, "bin", "spack"), "-C", os.path.join(ROOT, "config"))
 
 sys.path.insert(0, os.path.join(SPACK_ROOT, "lib", "spack"))
 

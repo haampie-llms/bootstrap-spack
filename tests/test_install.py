@@ -9,7 +9,7 @@ import subprocess
 import tarfile
 
 import pytest
-from conftest import ROOT, SPACK_ROOT
+from conftest import ROOT, SPACK
 
 EXTRA = ("instructions", "sources")
 
@@ -174,9 +174,8 @@ def test_modified_source(example: Example, runtime: str):
 @pytest.mark.parametrize("target", ["aarch64", "x86_64"])
 def test_specs_are_up_to_date(target: str, tmp_path: pathlib.Path):
     out = tmp_path / "spec.json"
-    env = dict(os.environ, SPACK=os.path.join(SPACK_ROOT, "bin", "spack"))
     args = ["lower", "generate", "-o", str(out), "--target", target, "gcc"]
-    subprocess.check_call([os.path.join(ROOT, "bin", "spack"), *args], env=env)
+    subprocess.check_call([*SPACK, *args])
     committed = os.path.join(ROOT, "specs", f"gcc-{target}.json")
     with open(committed, encoding="utf-8") as f:
         assert out.read_text(encoding="utf-8") == f.read()

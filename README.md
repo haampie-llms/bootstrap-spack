@@ -2,7 +2,8 @@
 
 Builds a GCC 16.2, glibc 2.44 and binutils 2.47 toolchain from source, from ordinary `package.py`
 recipes, with or without Spack. The only programs that are not built from source are the two of
-[stage0-posix](https://github.com/oriansj/stage0-posix), which are a few hundred bytes each.
+[stage0-posix](https://github.com/oriansj/stage0-posix), of 229 and 618 bytes on x86_64, and 526
+and 1474 bytes on aarch64.
 
 The path is stage0-posix, [tcc_cc](https://github.com/haampie-llms/tcc_cc), tcc with musl, make,
 other basic tools, a shell, GCC 4.7 and GCC 9.5, which are statically linked to musl, then glibc,
@@ -17,23 +18,18 @@ Spack evaluates the recipes of a concrete spec into a list of instructions, and 
 
 ## Usage
 
-`bin/spack` runs Spack with the configuration of this repository. It uses `~/spack/bin/spack`, or
-what the environment variable `SPACK` is set to:
-
-```sh
-export SPACK=/path/to/spack/bin/spack
-```
+`spack -C config` uses the configuration of this repository, and has the `spack lower` command.
 
 To install with Spack, on Linux:
 
 ```sh
-bin/spack -c config:install_tree:root:STORE install specs/gcc-aarch64.json
+spack -C config -c config:install_tree:root:STORE install specs/gcc-aarch64.json
 ```
 
 To install without Spack, only the sources are needed, which can be downloaded on another machine:
 
 ```sh
-bin/spack lower mirror specs/gcc-aarch64.json mirror
+spack -C config lower mirror specs/gcc-aarch64.json mirror
 ```
 
 Then:
@@ -50,8 +46,8 @@ It uses `sh`, `tar`, `gzip`, `sha256sum` and basic utilities of the host.
 After a change to a recipe, generate the files in `specs` again, for both targets:
 
 ```sh
-bin/spack lower generate --target aarch64 -o specs/gcc-aarch64.json gcc
-bin/spack lower start -o specs/start-aarch64.sh specs/gcc-aarch64.json
+spack -C config lower generate --target aarch64 -o specs/gcc-aarch64.json gcc
+spack -C config lower start -o specs/start-aarch64.sh specs/gcc-aarch64.json
 ```
 
 ## The spec file
