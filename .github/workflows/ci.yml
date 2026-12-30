@@ -24,6 +24,8 @@ jobs:
         run: |
           git clone --filter=blob:none https://github.com/spack/spack.git ~/spack
           git -C ~/spack checkout "$SPACK_COMMIT"
+          # Downloads clingo, for which Spack needs its default configuration
+          ~/spack/bin/spack spec zlib-ng
           pip install --break-system-packages pytest ruff==0.15.14
       - name: Style
         run: |
@@ -52,6 +54,8 @@ jobs:
         run: |
           git clone --filter=blob:none https://github.com/spack/spack.git ~/spack
           git -C ~/spack checkout "$SPACK_COMMIT"
+          # Downloads clingo, for which Spack needs its default configuration
+          ~/spack/bin/spack spec zlib-ng
       - name: Download sources
         run: bin/spack lower mirror "specs/gcc-$TARGET.json" mirror --package gmake
       - name: Build tcc and the C program without a compiler
