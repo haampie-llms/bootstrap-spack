@@ -17,7 +17,14 @@ Spack evaluates the recipes of a concrete spec into a list of instructions, and 
 
 ## Usage
 
-To install with Spack, on Linux (SPACK is the path to spack):
+`bin/spack` runs Spack with the configuration of this repository. It uses `~/spack/bin/spack`, or
+what the environment variable `SPACK` is set to:
+
+```sh
+export SPACK=/path/to/spack/bin/spack
+```
+
+To install with Spack, on Linux:
 
 ```sh
 bin/spack -c config:install_tree:root:STORE install specs/gcc-aarch64.json
