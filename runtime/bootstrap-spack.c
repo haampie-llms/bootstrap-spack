@@ -1004,6 +1004,23 @@ static void closure(Node *node, int mark, Node ***out, size_t *n)
 }
 
 /* What Spack needs to recognize the installation. The order is root first. */
+/* Readable by all, writable by the owner, like Spack */
+static void normalize_modes(const char *path)
+{
+    struct stat st;
+    size_t i, n;
+    char **names;
+    if (lstat(path, &st)) die("stat %s: %s", path, strerror(errno));
+    if (S_ISLNK(st.st_mode)) return;
+    if (S_ISDIR(st.st_mode)) {
+        if (chmod(path, 0755)) die("chmod %s: %s", path, strerror(errno));
+        names = list_dir(path, &n);
+        for (i = 0; i < n; i++) normalize_modes(join(path, names[i]));
+    } else if (chmod(path, (st.st_mode & 07000) | (st.st_mode & 0111 ? 0755 : 0644))) {
+        die("chmod %s: %s", path, strerror(errno));
+    }
+}
+
 static void write_metadata(Node *node, Node **nodes, size_t n, const Options *opt)
 {
     char *metadata = join(node->prefix, ".spack"), *tmp;
@@ -1017,6 +1034,7 @@ static void write_metadata(Node *node, Node **nodes, size_t n, const Options *op
         if (i) puts_buf(&spec, ",");
     }
     puts_buf(&spec, "]}}");
+    normalize_modes(node->prefix);
     mkdirp(metadata);
     tmp = join(metadata, "spec.json.tmp");
     write_file(tmp, "wb", spec.s, spec.n);

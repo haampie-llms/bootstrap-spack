@@ -1,2 +1,3 @@
 config:
   extensions: [../spack-bootstrap]
+  allow_sgid: false

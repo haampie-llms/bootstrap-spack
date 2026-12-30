@@ -191,6 +191,9 @@ def test_register(example: Example, runtime: str):
     """Packages that were installed in another way are not built again."""
     example.prefix(1).mkdir(parents=True)
     (example.prefix(1) / "marker").write_text("x")
+    for name, mode in (("marker", 0o600), ("program", 0o700)):
+        (example.prefix(1) / name).touch()
+        (example.prefix(1) / name).chmod(mode)
     example.write_spec()
     prefix, stage = example.prefix(1), example.root / "stage"
     (stage / f"spack-stage-{prefix.name}" / "spack-src").mkdir(parents=True)
@@ -199,6 +202,8 @@ def test_register(example: Example, runtime: str):
     args += ["--stage", str(stage)]
     subprocess.check_call([runtime, "register", *args, "--package", "dep"])
     assert [p.name for p in stage.iterdir()] == ["other"]
+    assert (prefix / "marker").stat().st_mode & 0o7777 == 0o644
+    assert (prefix / "program").stat().st_mode & 0o7777 == 0o755
     assert subprocess.run([runtime, "register", *args, "--package", "example"]).returncode == 1
     assert example.install(runtime).returncode == 0
     assert (example.prefix(1) / "marker").exists()
