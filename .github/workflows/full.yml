@@ -77,10 +77,8 @@ jobs:
         run: tests/toolchain.sh store
       - name: List all files
         run: |
-          cd store
-          find linux-* -mindepth 1 -name .spack -prune -o -type f -printf '%m %p ' -exec sha256sum {} \; \
-            -o -type l -printf 'link %p %l\n' -o -type d -printf '%m %p\n' | sort > ../files.txt
-          wc -l ../files.txt
+          tests/checksums.sh files store > files.txt
+          wc -l files.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: files-${{ matrix.with }}
@@ -90,5 +88,19 @@ jobs:
     needs: build
     runs-on: ubuntu-26.04
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-      - run: diff files-spack/files.txt files-runtime/files.txt && echo "all files are the same"
+        with:
+          pattern: files-*
+      - name: Compare with and without Spack
+        run: diff files-spack/files.txt files-runtime/files.txt
+      - name: Checksum per package
+        run: tests/checksums.sh packages files-runtime/files.txt | tee "checksums-$TARGET.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checksums-${{ inputs.target }}
+          path: checksums-${{ inputs.target }}.txt
+      - name: Compare with earlier builds
+        run: diff "specs/checksums-$TARGET.txt" "checksums-$TARGET.txt"

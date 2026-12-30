@@ -87,7 +87,8 @@ error when the instructions are generated.
 * `spack-bootstrap`: Spack extension with the `spack lower` command
 * `runtime`: the C program
 * `specs`: generated spec files and scripts; a test checks that they are up to date
-* `tests`: run with `python3 -m pytest tests`, with `SPACK_ROOT` set. `tests/toolchain.sh STORE` tests the final compiler
+* `tests`: run with `python3 -m pytest tests`, with `SPACK_ROOT` set. `tests/toolchain.sh STORE`
+  tests the final compiler, and `tests/checksums.sh` makes a list of checksums of what is installed
 
 ## License
 
